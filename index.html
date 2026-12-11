@@ -1,0 +1,2560 @@
+<!DOCTYPE html>
+<html lang="pl" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#07080f">
+  <title>Arise: Władca Cieni</title>
+  <meta name="claude:search" content="Arise: Władca Cieni to przeglądarkowa gra akcji RPG 3D inspirowana Solo Leveling. Gracz walczy w losowo generowanych lochach za Bramami rang E–S, zdobywa poziomy i łupy, wskrzesza pokonanych wrogów jako armię cieni i przyjmuje misje od łowców. Mroczny styl fantasy z niebieskimi oknami Systemu.">
+  <meta name="description" content="Gra akcji RPG 3D w przeglądarce inspirowana Solo Leveling: Bramy, System, armia cieni.">
+  <meta name="application-name" content="Arise: Władca Cieni">
+  <meta name="apple-mobile-web-app-title" content="Arise">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <!-- PWA:start -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <!-- PWA:end -->
+<style>
+:root{--bg:#07080f;--panel:#0d1424;--panel2:#111b30;--line:rgba(90,170,255,.28);--ink:#e6efff;--muted:#8fa3c4;--sys:#4cb0ff;--gold:#ffcf4a;--red:#ff5a5a;--shadow:#3d8bff;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#gl{z-index:0}
+#hud{z-index:1;touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{background:linear-gradient(#16305a,#0f2140);border:1px solid #3d7cd6;border-radius:8px;padding:8px 14px;color:#dff0ff;min-height:40px}
+.btn:hover,.btn:focus-visible{border-color:#7cc4ff;box-shadow:0 0 12px rgba(76,176,255,.45);outline:none}
+.btn.primary{background:linear-gradient(#2a74d8,#1a4f9e);border-color:#8fd0ff}
+.btn.danger{background:linear-gradient(#5a1a24,#3a1018);border-color:#d6505e}
+.btn[disabled]{opacity:.4;cursor:default;box-shadow:none}
+.btn.small{min-height:32px;padding:4px 10px;font-size:.88rem}
+/* ---------- miasto ---------- */
+#city{position:fixed;inset:0;z-index:5;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  background:radial-gradient(ellipse at 50% -10%,#1c2f5a 0%,#0a1020 45%,#05060b 100%);
+  padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));-webkit-user-select:text;user-select:text}
+#city[hidden]{display:none}
+.wrap{max-width:1100px;margin:0 auto}
+header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:6px 0 10px}
+header.top h1{margin:0;font:700 clamp(24px,4.4vw,40px)/1.05 Georgia,"Times New Roman",serif;letter-spacing:.02em;color:#eaf4ff;text-shadow:0 0 18px rgba(76,176,255,.6)}
+header.top h1 small{display:block;font:500 13px/1.3 "Segoe UI",system-ui,sans-serif;color:var(--muted);letter-spacing:0;text-shadow:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.chip{border:1px solid var(--line);background:rgba(13,20,36,.8);border-radius:8px;padding:5px 10px;font-size:.9rem}
+.chip b{color:#fff}.chip.gold b{color:var(--gold)}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;position:sticky;top:calc(-10px - env(safe-area-inset-top));z-index:2;padding:6px 0;background:linear-gradient(#0a1020 70%,rgba(10,16,32,0))}
+nav.tabs button{background:rgba(13,20,36,.85);border:1px solid var(--line);border-radius:8px;padding:7px 12px;color:var(--muted);min-height:40px}
+nav.tabs button.on{color:#fff;border-color:var(--sys);box-shadow:0 0 10px rgba(76,176,255,.35) inset}
+nav.tabs button .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-left:6px;vertical-align:2px}
+.panel{background:linear-gradient(180deg,rgba(17,27,48,.92),rgba(10,16,30,.92));border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 0 24px rgba(40,120,255,.12) inset}
+.panel h2{margin:0 0 10px;font:700 20px/1.2 Georgia,serif;color:#cfe6ff}
+.panel h3{margin:14px 0 8px;font-size:16px;color:#cfe6ff}
+.sys{border:1px solid #4cb0ff;background:rgba(8,20,44,.9);border-radius:10px;padding:10px 12px;color:#cfe9ff;box-shadow:0 0 16px rgba(76,176,255,.35)}
+.sys b{color:#fff}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px;background:rgba(6,10,20,.6);display:flex;flex-direction:column;gap:6px}
+.gate{position:relative;overflow:hidden}
+.gate .rk{font:800 44px/1 Georgia,serif;position:absolute;right:12px;top:6px;opacity:.9}
+.gate.locked{opacity:.5}
+.gate .nm{font-weight:700;font-size:1.05rem;padding-right:56px}
+.muted{color:var(--muted);font-size:.9rem}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.stat{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(90,170,255,.12)}
+.stat b{font-size:1.1rem}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:4px 16px;font-size:.92rem}
+.kv span{color:var(--muted)}
+.item .nm{font-weight:700}
+.bar{height:8px;border-radius:4px;background:#1a2238;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sys)}
+.skill{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start}
+.key{width:44px;height:44px;border-radius:8px;border:1px solid var(--sys);display:grid;place-items:center;font-weight:800;font-size:1.1rem;background:#0b1a33}
+.key.off{border-color:#334;color:#556;background:#0a0d16}
+.shadowcard{border-color:rgba(61,139,255,.55);box-shadow:0 0 14px rgba(61,139,255,.18) inset}
+.shadowcard .nm{color:#8ec5ff;font-weight:700}
+footer.foot{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+footer.foot .rag{flex:1 1 320px;border:1px dashed rgba(255,140,60,.5);border-radius:10px;padding:10px 12px;color:#ffd2b0;background:rgba(40,16,8,.45);font-size:.9rem}
+.help{font-size:.88rem;color:var(--muted)}
+.help kbd{display:inline-block;border:1px solid #3a5a8a;border-radius:4px;padding:0 5px;margin:1px;background:#0b1528;color:#cfe6ff;font:600 .82rem/1.5 inherit}
+.log-list{font-size:.88rem;color:var(--muted);max-height:180px;overflow:auto}
+/* ---------- okno fabuły (System) ---------- */
+#dialog{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(2,4,10,.72);padding:16px}
+#dialog[hidden]{display:none}
+#dialog .box{width:min(560px,100%);max-height:90vh;overflow:auto;border:1px solid #4cb0ff;border-radius:12px;background:linear-gradient(180deg,#0b1a36,#060d1d);box-shadow:0 0 40px rgba(76,176,255,.45);padding:18px}
+#dialog .box h2{margin:0 0 4px;font:700 22px/1.2 Georgia,serif;color:#fff}
+#dialog .box .tag{color:var(--sys);font-size:.85rem;letter-spacing:.04em}
+#dialog .box p{margin:10px 0;color:#d6e8ff}
+#dialog .box .row{justify-content:flex-end;margin-top:12px}
+#loading{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:var(--bg);color:var(--muted);text-align:center;padding:20px}
+#loading[hidden]{display:none}
+/* ---------- PWA: instalacja i aktualizacja ---------- */
+.app-banner{position:fixed;left:0;right:0;margin:0 auto;bottom:calc(16px + env(safe-area-inset-bottom));z-index:150000;display:flex;align-items:center;gap:10px;width:min(520px,calc(100vw - 24px));padding:10px 12px;border-radius:14px;background:var(--panel);border:1px solid rgba(120,190,255,.35);box-shadow:0 10px 30px rgba(0,0,0,.6);animation:rise .25s ease}
+.app-banner[hidden]{display:none}
+.app-banner img{border-radius:10px;flex:none}
+.app-banner-text{flex:1;display:flex;flex-direction:column;gap:2px;font-size:.85rem;color:var(--muted);min-width:0}
+.app-banner-text strong{color:var(--ink);font-size:.95rem}
+.app-banner .btn{padding:8px 14px;flex:none}
+.banner-close{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:transparent;color:var(--muted)}
+.share-ico{width:1.1em;height:1.1em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#install-banner .only-prompt,#install-banner .only-ios{display:none}
+#install-banner[data-mode="prompt"] .only-prompt{display:inline}
+#install-banner[data-mode="prompt"] button.only-prompt{display:inline-block}
+#install-banner[data-mode="ios"] .only-ios{display:inline}
+@keyframes rise{from{transform:translateY(20px);opacity:0}}
+@media (max-width:720px){.app-banner{gap:8px}.app-banner .btn{padding:8px 10px}}
+/* ---------- udostępnianie ---------- */
+.share-btn{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--muted);opacity:.6;cursor:pointer;touch-action:manipulation}
+.share-btn:hover,.share-btn:focus-visible{opacity:1}
+.share-btn:focus-visible{outline:2px solid currentColor;outline-offset:0}
+.share-row{display:flex;align-items:flex-end;gap:8px}
+.share-row>:first-child{flex:1;min-width:0;margin-bottom:0}
+.share-row .share-btn{margin:0 -6px -6px 0}
+.toast{position:fixed;z-index:200000;left:0;right:0;margin:0 auto;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100% - 32px);padding:10px 16px;border-radius:10px;text-align:center;overflow-wrap:anywhere;background:#f2f2f2;color:#111;font-size:.9rem;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.toast[hidden]{display:none}
+body.in-game .app-banner{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="safe-probe" aria-hidden="true" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div>
+<canvas id="gl"></canvas>
+<canvas id="hud"></canvas>
+
+<div id="city" hidden>
+  <div class="wrap">
+    <header class="top">
+      <h1>Arise: Władca Cieni<small>Seul, Stowarzyszenie Łowców · gra inspirowana Solo Leveling</small></h1>
+      <div class="chips" id="chips"></div>
+    </header>
+    <nav class="tabs" id="tabs"></nav>
+    <main class="panel" id="tab-body"></main>
+    <footer class="foot">
+      <div class="rag"><b>Wkrótce: dodatek „Ragnarok”</b> – nowa przygoda inspirowana Solo Leveling: Ragnarok. Syn Monarchy Cieni, Suho, przebudzi własną moc, gdy z innego świata nadciągną nowi wrogowie.</div>
+      <button class="btn danger small" id="btn-reset" type="button">Restart całej gry</button>
+      <div class="share-row" style="flex:1 1 260px">
+        <div class="help">Ruch <kbd>WASD</kbd>/<kbd>strzałki</kbd> · atak <kbd>LPM</kbd>/<kbd>Spacja</kbd>/<kbd>Z</kbd>/<kbd>Enter</kbd> · strzał <kbd>V</kbd>/<kbd>PPM</kbd> · leczenie <kbd>H</kbd> · umiejętności <kbd>Q</kbd><kbd>E</kbd><kbd>R</kbd><kbd>F</kbd><kbd>T</kbd> · wskrzeszenie <kbd>X</kbd> · tryb cieni <kbd>C</kbd> · miasto <kbd>Esc</kbd>. Na telefonie: gałka i przyciski na ekranie.</div>
+        <button class="share-btn" type="button" data-share aria-label="Udostępnij Arise: Władca Cieni" title="Udostępnij Arise: Władca Cieni"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M18 5 6 12l12 7" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="18" cy="5" r="3.2" fill="currentColor"/><circle cx="6" cy="12" r="3.2" fill="currentColor"/><circle cx="18" cy="19" r="3.2" fill="currentColor"/></svg></button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<div id="dialog" hidden><div class="box" role="dialog" aria-modal="true"><div class="tag" id="dlg-tag">[SYSTEM]</div><h2 id="dlg-title"></h2><div id="dlg-body"></div><div class="row"><button class="btn primary" id="dlg-ok">Dalej</button></div></div></div>
+<div id="loading"><div><b>Arise: Władca Cieni</b><br><span id="loading-msg">Ładowanie silnika 3D…</span></div></div>
+
+<!-- PWA:start -->
+<div class="app-banner" id="install-banner" hidden>
+  <img src="icons/icon-192.png" alt="" width="40" height="40">
+  <div class="app-banner-text">
+    <strong>Zainstaluj Arise: Władca Cieni</strong>
+    <span class="only-prompt">Gra na ekranie głównym lub pulpicie, działa też bez internetu.</span>
+    <span class="only-ios">Stuknij <b>Udostępnij</b> <svg class="share-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>, potem <b>Do ekranu początkowego</b>.</span>
+  </div>
+  <button class="btn primary only-prompt" id="btn-install">Zainstaluj</button>
+  <button class="banner-close" id="btn-install-close" aria-label="Nie pokazuj więcej">✕</button>
+</div>
+<div class="app-banner" id="update-banner" role="alert" hidden>
+  <div class="app-banner-text">
+    <strong>Dostępna nowa wersja</strong>
+    <span>Twój postęp zostanie zachowany.</span>
+  </div>
+  <button class="btn primary" id="btn-update">Odśwież</button>
+  <button class="btn" id="btn-update-later">Później</button>
+</div>
+<!-- PWA:end -->
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ================================================================
+   Arise: Władca Cieni – gra akcji RPG 3D (Three.js r128)
+   Jeden plik: dane → zapis → postać → generator lochów → świat 3D →
+   jednostki i walka → HUD (canvas 2D) → miasto (menu) → pętla gry.
+   ================================================================ */
+(function () {
+'use strict';
+
+// ---------- narzędzia ----------
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const rand = (a, b) => a + Math.random() * (b - a);
+const randi = (a, b) => Math.floor(rand(a, b + 1));
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fmtTime = (s) => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const fmt = (n) => Math.round(n).toLocaleString('pl-PL');
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
+const hex = (c) => '#' + c.toString(16).padStart(6, '0');
+
+// ---------- dane: Bramy (rangi), motywy, wrogowie ----------
+const RANKS = [
+  { id: 'E', name: 'Loch z wilkami', col: '#b9b2a6',
+    th: { floor: 0x4a453f, wall: 0x6a645b, torch: 0xff9a3c, fog: 0x0d0b09, bg: 0x0b0908, amb: 0x8a7560, enemy: 0x7d7468, eyes: 0xffc060 },
+    mobs: [{ n: 'Wilk', quad: true, hp: 1, dmg: 1, spd: 4.4, sc: 1 }, { n: 'Kieł Ciemności', quad: true, hp: 0.7, dmg: 0.8, spd: 5.6, sc: 0.85 }],
+    boss: { n: 'Szary Kieł, przywódca stada', quad: true } },
+  { id: 'D', name: 'Podziemia goblinów', col: '#7fd36a',
+    th: { floor: 0x2b3a29, wall: 0x3e5838, torch: 0x8cff6a, fog: 0x060f08, bg: 0x050c06, amb: 0x5a8a5a, enemy: 0x5f8f3c, eyes: 0xe8ff50 },
+    mobs: [{ n: 'Goblin', hp: 1, dmg: 1, spd: 4.2, sc: 0.8 }, { n: 'Goblin szaman', hp: 0.7, dmg: 0.9, spd: 3.6, sc: 0.8, ranged: true }],
+    boss: { n: 'Wódz goblinów' } },
+  { id: 'C', name: 'Świątynia Karteni', col: '#ffd24a',
+    th: { floor: 0x5c4a26, wall: 0x8e7134, torch: 0xffd24a, fog: 0x120d04, bg: 0x0f0b03, amb: 0x9a8350, enemy: 0xb89a50, eyes: 0xfff0a0 },
+    mobs: [{ n: 'Posąg strażnik', hp: 1.4, dmg: 1.1, spd: 3.4, sc: 1.15 }, { n: 'Kapłan Karteni', hp: 0.75, dmg: 0.9, spd: 3.6, sc: 0.95, ranged: true }],
+    boss: { n: 'Posąg Boga' } },
+  { id: 'B', name: 'Czerwona Brama', col: '#ff4a4a',
+    th: { floor: 0x3a1414, wall: 0x5e1c1c, torch: 0xff3030, fog: 0x130404, bg: 0x100303, amb: 0x9a4a4a, enemy: 0xa83030, eyes: 0xff9a9a },
+    mobs: [{ n: 'Lodowy elf', hp: 1, dmg: 1, spd: 4.8, sc: 0.95 }, { n: 'Elf łucznik', hp: 0.7, dmg: 1, spd: 4, sc: 0.95, ranged: true }],
+    boss: { n: 'Baruka, wódz elfów' } },
+  { id: 'A', name: 'Loch wysokiej rangi', col: '#ff8a2a',
+    th: { floor: 0x3f2a18, wall: 0x70401c, torch: 0xff7a1a, fog: 0x120803, bg: 0x0f0602, amb: 0xa0703a, enemy: 0xc8641e, eyes: 0xffc040 },
+    mobs: [{ n: 'Wysoki ork', hp: 1.2, dmg: 1.1, spd: 4.2, sc: 1.2 }, { n: 'Ork szaman', hp: 0.75, dmg: 1, spd: 3.8, sc: 1.05, ranged: true }],
+    boss: { n: 'Kargalgan, szaman orków' } },
+  { id: 'S', name: 'Loch Monarchów', col: '#c06bff',
+    th: { floor: 0x24163a, wall: 0x3c2466, torch: 0xb060ff, fog: 0x0a0514, bg: 0x080410, amb: 0x7a5aa8, enemy: 0x7a40c0, eyes: 0xff60ff },
+    mobs: [{ n: 'Rycerz Monarchy', hp: 1.1, dmg: 1.1, spd: 4.6, sc: 1.1 }, { n: 'Mag Monarchy', hp: 0.8, dmg: 1.1, spd: 4, sc: 1, ranged: true }],
+    boss: { n: 'Antares, Monarcha Zniszczenia' } },
+];
+// trudność: 1 + 2·ranga + 0,4·ranga² + 3·NG+
+const diffMult = (r, ng) => 1 + 2 * r + 0.4 * r * r + 3 * ng;
+
+const STORY = [
+  { t: 'Etap 1 · Przebudzenie Systemu',
+    pre: ['Sung Jin-Woo – najsłabszy łowca rangi E. W podwójnym lochu, przed posągiem Boga, wszyscy mieli zginąć. On też.',
+      'Gdy otworzył oczy, nad łóżkiem szpitalnym jaśniało niebieskie okno: <b>[SYSTEM] Zostałeś Graczem.</b>',
+      'Codzienne zadanie: przetrwać. Pierwsza Brama – <b>Loch z wilkami</b>. Pokonaj przywódcę stada.'],
+    post: ['<b>[SYSTEM] Zadanie ukończone.</b> Tylko ty widzisz te okna. Tylko ty możesz rosnąć bez końca.',
+      'Odblokowano Bramę rangi D. Łowcy zaczynają się dziwić, że „najsłabszy” wraca z lochów bez zadrapania.'] },
+  { t: 'Etap 2 · Pierwsze cienie',
+    pre: ['System ogłasza zadanie zmiany klasy. Gdy pokonany wróg pada, możesz wydobyć z niego cień.',
+      'Stań przy ciele i wydaj rozkaz: <b>Powstań</b> (klawisz X). Pierwszy cień przyjmie imię <b>Igris</b>.',
+      'Cel: <b>Podziemia goblinów</b> i ich wódz.'],
+    post: ['Cienie są posłuszne tylko tobie. Nie męczą się, nie boją, a z każdą walką stają się silniejsze.',
+      '<b>[SYSTEM] Klasa: Nekromanta → ???</b> Część okna jest wciąż zamazana.'] },
+  { t: 'Etap 3 · Świątynia Karteni',
+    pre: ['Wracasz do miejsca, w którym wszystko się zaczęło. Posągi strażników otwierają kamienne oczy.',
+      'Zasady świątyni wciąż obowiązują: kłaniaj się, módl się, a przede wszystkim – przeżyj. <b>Posąg Boga</b> czeka.'],
+    post: ['Posąg Boga pęka. Z jego wnętrza dobiega głos: „Następca został wybrany… Architekt będzie zadowolony.”',
+      'Coraz więcej pytań. Kim jest Architekt Systemu?'] },
+  { t: 'Etap 4 · Czerwona Brama',
+    pre: ['Brama nagle zmienia kolor na krwistoczerwony. Z Czerwonej Bramy nie ma wyjścia, dopóki boss nie padnie.',
+      'Uwięzieni młodzi łowcy liczą na ciebie. Wódz elfów, <b>Baruka</b>, poluje na nich w ciemności.'],
+    post: ['Baruka pada. Uratowani łowcy szepczą o twoim prawdziwym rankingu – czy to w ogóle jest jeszcze ranga S?',
+      'Cień Baruki mógłby wiele zmienić w twojej armii…'] },
+  { t: 'Etap 5 · Prawda o Monarchach',
+    pre: ['Głos w twojej głowie wreszcie mówi wprost: od wieków trwa wojna Monarchów – władców potworów – z Władcami, istotami światła.',
+      'Bramy to szczeliny między światami. A ty jesteś następcą <b>Monarchy Cieni, Ashborna</b>.',
+      '<b>Loch wysokiej rangi</b> – twierdza orków i ich szamana, Kargalgana.'],
+    post: ['Kargalgan, umierając, wypowiada imię, od którego drżą ściany: <b>Antares</b>.',
+      'Monarcha Zniszczenia otwiera ostatnią Bramę – rangi S.'] },
+  { t: 'Etap 6 · Loch Monarchów',
+    pre: ['Nad Seulem otwiera się Brama rangi S. Monarchowie nadchodzą, a niebo pęka od fioletowego światła.',
+      'Wszystkie twoje cienie stają w szeregu. Jeden rozkaz wystarczy: <b>ARISE</b>.'],
+    post: ['Antares, Monarcha Zniszczenia, upada. Świat jest bezpieczny – na razie.',
+      '<b>[SYSTEM] Gra ukończona.</b> Wszystkie Bramy są dostępne, zapisano najlepsze czasy, a w zakładce Bramy czeka <b>New Game+</b> z silniejszymi wrogami.',
+      'Wkrótce: dodatek inspirowany Solo Leveling: Ragnarok.'] },
+];
+
+const SLOTS = [
+  { id: 'sword', n: 'Miecz', names: ['Miecz z kła', 'Ostrze Barbarzyńcy', 'Klinga Strażnika', 'Miecz Mrozu', 'Ostrze Demona', 'Kieł Kamisha'] },
+  { id: 'dagger', n: 'Sztylet', names: ['Sztylet myśliwego', 'Sztylet Zabójcy Rycerzy', 'Sztylet Karteni', 'Lodowy sztylet', 'Sztylet Barki', 'Sztylet Monarchy'] },
+  { id: 'armor', n: 'Zbroja', names: ['Skórzana kurta', 'Kolczuga goblinów', 'Napierśnik strażnika', 'Zbroja Czerwonej Bramy', 'Zbroja Rycerza Krwi', 'Płaszcz Monarchy'] },
+  { id: 'ring', n: 'Pierścień', names: ['Miedziany pierścień', 'Pierścień szamana', 'Pierścień kapłana', 'Pierścień lodu', 'Pierścień płomieni', 'Pierścień Władcy'] },
+  { id: 'neck', n: 'Naszyjnik', names: ['Kieł na rzemieniu', 'Amulet goblina', 'Naszyjnik Karteni', 'Wisior zimy', 'Amulet demona', 'Naszyjnik Cienia'] },
+  { id: 'art', n: 'Artefakt', names: ['Kamień runiczny', 'Kość szamana', 'Oko posągu', 'Serce Baruki', 'Róg Kargalgana', 'Odłamek Monarchy'] },
+];
+const RAR = [
+  { n: 'Zwykły', c: '#b8b8b8', m: 1 },
+  { n: 'Niezwykły', c: '#5fd35f', m: 1.3 },
+  { n: 'Rzadki', c: '#4aa8ff', m: 1.7 },
+  { n: 'Epicki', c: '#c06bff', m: 2.2 },
+  { n: 'Legendarny', c: '#ff9a2a', m: 3 },
+];
+const SKILLS = [
+  { k: 'Q', id: 'dash', n: 'Szybki atak', lvl: 2, mp: 10, cd: 3, d: 'Błyskawiczny zryw w kierunku celowania, raniący wrogów na drodze (×1,5 obrażeń). Nie przenika ścian.' },
+  { k: 'E', id: 'cut', n: 'Zabójcze cięcie', lvl: 4, mp: 30, cd: 8, d: 'Wirujące cięcie dookoła: ×3,5 obrażeń wszystkim wrogom w promieniu.' },
+  { k: 'R', id: 'stealth', n: 'Ukrycie', lvl: 6, mp: 40, cd: 20, d: 'Przez 5 s wrogowie tracą cel. Pierwszy atak z ukrycia zadaje podwójne obrażenia.' },
+  { k: 'F', id: 'blood', n: 'Krwiożerczość', lvl: 9, mp: 50, cd: 25, d: 'Przez 8 s: +50% obrażeń i kradzież 20% zadanych obrażeń jako zdrowie.' },
+  { k: 'T', id: 'tk', n: 'Dominacja Władcy', lvl: 12, mp: 60, cd: 15, d: 'Telekineza: odrzuca i ogłusza (2 s) wrogów w zasięgu. Siła i zasięg rosną z Inteligencją.' },
+];
+const SHADOW_NAMES = ['Igris', 'Beru', 'Bellion', 'Tank', 'Cień 5', 'Cień 6'];
+const SHADOW_DESC = ['Rycerz – silniejsze obrażenia', 'Mrówczy król – bardzo szybki', 'Wielki marszałek – najsilniejsze obrażenia', 'Niedźwiedź – dużo zdrowia, większy', 'Żołnierz cieni', 'Żołnierz cieni'];
+const HUNTERS = [
+  { id: 'cha', n: 'Cha Hae-In', d: 'Łowczyni rangi S, wiceprzewodnicząca Gildii Łowców', stat: 'kills', txt: (n) => `Pokonaj ${n} potworów`, base: 25, grow: 1.7, gold: 80 },
+  { id: 'go', n: 'Go Gun-Hee', d: 'Przewodniczący Stowarzyszenia Łowców', stat: 'bosses', txt: (n) => `Pokonaj ${n} bossów Bram`, base: 2, grow: 1.6, gold: 150 },
+  { id: 'baek', n: 'Baek Yoon-Ho', d: 'Mistrz Gildii Białego Tygrysa', stat: 'raises', txt: (n) => `Wskrześ ${n} cieni`, base: 1, grow: 1.8, gold: 120 },
+  { id: 'choi', n: 'Choi Jong-In', d: 'Mistrz Gildii Łowców, mag ognia', stat: 'crits', txt: (n) => `Zadaj ${n} trafień krytycznych`, base: 30, grow: 1.8, gold: 90 },
+  { id: 'thomas', n: 'Thomas Andre', d: 'Łowca rangi narodowej, Gildia Scavenger (USA)', stat: 'chests', txt: (n) => `Otwórz ${n} ukrytych skrzyń`, base: 2, grow: 1.7, gold: 140 },
+];
+
+// ---------- zapis (localStorage, zawsze w try/catch) ----------
+const SAVE_KEY = 'asl-save-v1';
+function newSave() {
+  return {
+    v: 1, lvl: 1, exp: 0, pts: 0, st: { str: 10, agi: 10, vit: 10, int: 10, per: 10 }, gold: 0,
+    eq: {}, loot: [], shadows: [], cleared: [false, false, false, false, false, false], seen: {},
+    completed: false, ng: 0, best: {}, cnt: { kills: 0, raises: 0, bosses: 0, crits: 0, chests: 0, clears: 0, traps: 0 },
+    missions: {}, shadowMode: 'attack', pendingStory: null, tab: 'gates',
+  };
+}
+let S = newSave();
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (!d || d.v !== 1) return;
+    const base = newSave();
+    S = Object.assign(base, d);
+    S.st = Object.assign(newSave().st, d.st || {});
+    S.cnt = Object.assign(newSave().cnt, d.cnt || {});
+    if (!Array.isArray(S.cleared) || S.cleared.length !== 6) S.cleared = newSave().cleared;
+    if (!Array.isArray(S.shadows)) S.shadows = [];
+    S.shadows = S.shadows.slice(0, 6);
+  } catch (e) { S = newSave(); }
+}
+function save() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* brak miejsca lub zablokowany zapis */ }
+}
+function ensureMissions() {
+  for (const h of HUNTERS) if (!S.missions[h.id]) S.missions[h.id] = { tier: 0, from: S.cnt[h.stat] || 0 };
+}
+
+// ---------- postać ----------
+const expNeed = (l) => Math.round(60 * Math.pow(l, 1.6));
+const shadowExpNeed = (l) => Math.round(45 * Math.pow(l, 1.6));
+const itemPow = (it) => it.p * RAR[it.r].m * (1 + 0.1 * it.u);
+const unlocked = (r) => r === 0 || S.cleared[r - 1] || S.completed;
+const maxRankCleared = () => { let m = 0; S.cleared.forEach((c, i) => { if (c) m = i + 1; }); return S.completed ? 6 : m; };
+
+function calc() {
+  const st = Object.assign({}, S.st);
+  const P = (id) => (S.eq[id] ? itemPow(S.eq[id]) : 0);
+  const art = Math.floor(P('art') / 12);
+  for (const k in st) st[k] += art;
+  const armor = P('armor');
+  const c = {
+    st,
+    maxHp: 100 + st.vit * 20 + armor * 6 + P('neck') * 3,
+    maxMp: 50 + st.int * 10 + P('ring') * 1.5,
+    mpReg: 1 + st.int * 0.15 + P('neck') * 0.02,
+    hpReg: 0.5 + st.vit * 0.05,
+    dmg: 10 + st.str * 4 + P('sword') + P('dagger') * 0.5,
+    magic: 10 + st.int * 5 + P('ring'),
+    spd: 6 + Math.min(st.agi, 150) * 0.03,
+    atkCd: Math.max(0.16, 0.55 - st.agi * 0.004),
+    dodge: Math.min(60, st.agi * 0.5),
+    crit: Math.min(90, 5 + st.per * 0.6 + Math.min(15, P('dagger') * 0.08)),
+    critMul: 2,
+    barRange: 6 + st.per * 0.25,
+    heal: 30 + st.int * 6,
+    raise: Math.min(95, 35 + st.int * 1.2),
+    tkPow: 8 + st.int * 0.15,
+    tkRange: Math.min(14, 6 + st.int * 0.05),
+    def: armor / (armor + 150) * 0.6,
+  };
+  return c;
+}
+
+function rollItem(rank, bonus) {
+  const b = rank * 0.6 + (bonus || 0) + S.ng * 0.5;
+  const w = [60, 25, 10, 4, 1].map((x, i) => x * Math.pow(1 + b, i * 0.6));
+  let t = Math.random() * w.reduce((a, x) => a + x, 0), r = 0;
+  while (r < 4 && t > w[r]) { t -= w[r]; r++; }
+  const s = randi(0, 5);
+  return { s, r, p: Math.round(rand(6, 10) * diffMult(rank, S.ng) * 10) / 10, u: 0, n: SLOTS[s].names[rank], k: rank };
+}
+const upgradeCost = (it) => Math.round(15 * diffMult(it.k, 0) * Math.pow(it.u + 1, 1.4));
+const itemDesc = (it) => {
+  const p = itemPow(it);
+  switch (SLOTS[it.s].id) {
+    case 'sword': return `+${fmt(p)} obrażeń`;
+    case 'dagger': return `+${fmt(p * 0.5)} obrażeń, +${Math.min(15, p * 0.08).toFixed(1)}% kryt.`;
+    case 'armor': return `+${fmt(p * 6)} zdrowia, ${Math.round(p / (p + 150) * 60)}% redukcji`;
+    case 'ring': return `+${fmt(p * 1.5)} many, +${fmt(p)} mocy magii`;
+    case 'neck': return `+${fmt(p * 3)} zdrowia, +${(p * 0.02).toFixed(1)} many/s`;
+    default: return `+${Math.floor(p / 12)} do wszystkich statystyk`;
+  }
+};
+
+// ================================================================
+//  GENERATOR LOCHÓW
+//  Kafelki: 0 podłoga, 1 ściana/filar, 2 drzwi, 3 ukryte przejście, 4 krata bossa
+// ================================================================
+const T = 2;          // rozmiar kafelka w jednostkach świata
+const WALL_H = 2.2;
+const DIR4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+function genMap(rank) {
+  const W = 30 + rank * 2, H = 18 + rank;
+  for (let attempt = 0; attempt < 300; attempt++) {
+    const m = tryGen(W, H, rank);
+    if (m) return m;
+  }
+  throw new Error('Nie udało się wygenerować lochu');
+}
+
+function tryGen(W, H, rank) {
+  const g = new Uint8Array(W * H).fill(1);
+  const inb = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
+  const at = (x, y) => (inb(x, y) ? g[y * W + x] : 1);
+  const carve = (x, y, v) => { if (x >= 1 && y >= 1 && x <= W - 2 && y <= H - 2) g[y * W + x] = v; };
+  const rooms = [];
+  // sala startowa w rogu
+  rooms.push({ x: 1, y: 1, w: randi(5, 6), h: randi(4, 5) });
+  const want = 7 + Math.min(rank, 4);
+  for (let k = 0; k < 500 && rooms.length < want; k++) {
+    const w = randi(5, 9), h = randi(4, 7);
+    const x = randi(1, W - w - 1), y = randi(1, H - h - 1);
+    if (rooms.some((r) => x < r.x + r.w + 2 && x + w + 2 > r.x && y < r.y + r.h + 2 && y + h + 2 > r.y)) continue;
+    rooms.push({ x, y, w, h });
+  }
+  if (rooms.length < 6) return null;
+  for (const r of rooms) for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) carve(x, y, 0);
+  // korytarze o szerokości 2 (w kształcie L)
+  const anchor = (r) => ({ x: r.x + Math.floor((r.w - 2) / 2), y: r.y + Math.floor((r.h - 2) / 2) });
+  const corridor = (a, b) => {
+    const A = anchor(a), B = anchor(b);
+    const hFirst = Math.random() < 0.5;
+    const hLine = (y, x0, x1) => { for (let x = Math.min(x0, x1); x <= Math.max(x0, x1) + 1; x++) { carve(x, y, 0); carve(x, y + 1, 0); } };
+    const vLine = (x, y0, y1) => { for (let y = Math.min(y0, y1); y <= Math.max(y0, y1) + 1; y++) { carve(x, y, 0); carve(x + 1, y, 0); } };
+    if (hFirst) { hLine(A.y, A.x, B.x); vLine(B.x, A.y, B.y); } else { vLine(A.x, A.y, B.y); hLine(B.y, A.x, B.x); }
+  };
+  const cd = (a, b) => Math.hypot(a.x + a.w / 2 - b.x - b.w / 2, a.y + a.h / 2 - b.y - b.h / 2);
+  const edges = new Set();
+  for (let i = 1; i < rooms.length; i++) {
+    let best = 0;
+    for (let j = 1; j < i; j++) if (cd(rooms[i], rooms[j]) < cd(rooms[i], rooms[best])) best = j;
+    corridor(rooms[i], rooms[best]);
+    edges.add(Math.min(i, best) + ',' + Math.max(i, best));
+  }
+  // dodatkowe pętle
+  const loops = 2 + (rank >= 3 ? 1 : 0);
+  for (let k = 0, made = 0; k < 40 && made < loops; k++) {
+    const i = randi(0, rooms.length - 1);
+    const others = rooms.map((r, j) => j).filter((j) => j !== i && !edges.has(Math.min(i, j) + ',' + Math.max(i, j)))
+      .sort((a, b) => cd(rooms[i], rooms[a]) - cd(rooms[i], rooms[b]));
+    if (!others.length) continue;
+    const j = others[0];
+    corridor(rooms[i], rooms[j]);
+    edges.add(Math.min(i, j) + ',' + Math.max(i, j));
+    made++;
+  }
+  // filary w dużych salach (tylko tam, gdzie dookoła jest wolne miejsce)
+  for (const r of rooms.slice(1)) {
+    if (r.w < 7 || r.h < 6) continue;
+    const a = anchor(r);
+    for (const [px, py] of [[r.x + 2, r.y + 2], [r.x + r.w - 3, r.y + 2], [r.x + 2, r.y + r.h - 3], [r.x + r.w - 3, r.y + r.h - 3]]) {
+      let free = !(px >= a.x - 1 && px <= a.x + 2 && py >= a.y - 1 && py <= a.y + 2);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (at(px + dx, py + dy) !== 0) free = false;
+      if (free) g[py * W + px] = 1;
+    }
+  }
+  // najdalsza sala = sala bossa (odległość po ścieżce)
+  const st = anchor(rooms[0]);
+  const dist0 = bfsGrid(g, W, H, st.x, st.y, (v) => v !== 1);
+  let bossI = -1, bestD = -1;
+  rooms.forEach((r, i) => {
+    if (i === 0) return;
+    const a = anchor(r); const d = dist0[a.y * W + a.x];
+    if (d > bestD) { bestD = d; bossI = i; }
+  });
+  if (bossI < 0 || bestD < 14) return null;
+  const bossRoom = rooms[bossI];
+  // ślepe odnogi zakończone celami 3x3 (za drzwiami albo ukrytym przejściem)
+  const cells = [];
+  const wantCells = 2 + Math.floor(rank / 2);
+  const spots = [];
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) for (const [dx, dy] of DIR4) {
+    const px = dx !== 0 ? 0 : 1, py = dx !== 0 ? 1 : 0;   // kierunek poprzeczny
+    // początek odnogi: 2 kafelki podłogi przy ścianie
+    if (at(x, y) === 0 && at(x + px, y + py) === 0 && at(x + dx, y + dy) === 1 && at(x + px + dx, y + py + dy) === 1 &&
+      !inRoom(bossRoom, x, y) && !inRoom(rooms[0], x, y)) spots.push([x, y, dx, dy]);
+  }
+  shuffle(spots);
+  for (const [x, y, dx, dy] of spots) {
+    if (cells.length >= wantCells) break;
+    if (g[y * W + x] !== 0) continue;
+    const px = dx !== 0 ? 0 : 1, py = dx !== 0 ? 1 : 0;
+    const L = randi(1, 3), lo = randi(-1, 0);
+    const P = (s, l) => [x + dx * s + px * l, y + dy * s + py * l];
+    let ok = true;
+    for (let s = 1; s <= L + 4 && ok; s++) for (let l = lo - 1; l <= lo + 3 && ok; l++) {
+      const [tx, ty] = P(s, l);
+      if (!inb(tx, ty) || g[ty * W + tx] !== 1) ok = false;
+      const carved = (s <= L && (l === 0 || l === 1)) || (s > L && s <= L + 3 && l >= lo && l <= lo + 2);
+      if (carved && (tx < 1 || ty < 1 || tx > W - 2 || ty > H - 2)) ok = false;
+    }
+    if (!ok) continue;
+    const secret = Math.random() < 0.35;
+    const doorTiles = [];
+    for (let s = 1; s <= L; s++) for (let l = 0; l <= 1; l++) {
+      const [tx, ty] = P(s, l);
+      g[ty * W + tx] = s === L ? (secret ? 3 : 2) : 0;
+      if (s === L) doorTiles.push(ty * W + tx);
+    }
+    for (let s = L + 1; s <= L + 3; s++) for (let l = lo; l <= lo + 2; l++) { const [tx, ty] = P(s, l); g[ty * W + tx] = 0; }
+    const [cx, cy] = P(L + 2, lo + 1);
+    cells.push({ cx, cy, doorTiles, secret, dx, dy });
+  }
+  if (cells.length < (rank >= 2 ? 2 : 1)) return null;
+  // spójność: wszystko osiągalne ze startu (drzwi traktowane jako przejście)
+  const total = g.reduce((a, v) => a + (v !== 1 ? 1 : 0), 0);
+  const reach = bfsGrid(g, W, H, st.x, st.y, (v) => v !== 1);
+  let cnt = 0; for (let i = 0; i < reach.length; i++) if (reach[i] >= 0) cnt++;
+  if (cnt !== total) return null;
+  // krata sali bossa: kafelki brzegu sali, które sąsiadują z przejściem na zewnątrz
+  const gates = [];
+  const R = bossRoom;
+  for (let y = R.y; y < R.y + R.h; y++) for (let x = R.x; x < R.x + R.w; x++) {
+    if (!(x === R.x || y === R.y || x === R.x + R.w - 1 || y === R.y + R.h - 1)) continue;
+    if (g[y * W + x] !== 0) continue;
+    for (const [dx, dy] of DIR4) {
+      const nx = x + dx, ny = y + dy;
+      if (!inRoom(R, nx, ny) && at(nx, ny) !== 1) { gates.push(y * W + x); break; }
+    }
+  }
+  for (const i of gates) g[i] = 4;
+  const reach2 = bfsGrid(g, W, H, st.x, st.y, (v) => v === 0 || v === 2 || v === 3);
+  let sealedOk = true;
+  for (let y = 0; y < H && sealedOk; y++) for (let x = 0; x < W; x++) {
+    const v = g[y * W + x];
+    if (v === 1 || v === 4 || inRoom(R, x, y)) continue;
+    if (reach2[y * W + x] < 0) { sealedOk = false; break; }
+  }
+  if (!sealedOk) { for (const i of gates) g[i] = 0; gates.length = 0; }
+  return { W, H, g, rooms, start: rooms[0], bossRoom, cells, gates, startTile: st, dist0 };
+}
+function inRoom(r, x, y) { return x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h; }
+
+// BFS (4 kierunki) po siatce; zwraca odległości (-1 = nieosiągalne)
+function bfsGrid(g, W, H, sx, sy, pass) {
+  const d = new Int16Array(W * H).fill(-1);
+  const q = new Int32Array(W * H);
+  let h = 0, t = 0;
+  const s = sy * W + sx;
+  if (!pass(g[s])) return d;
+  d[s] = 0; q[t++] = s;
+  while (h < t) {
+    const i = q[h++]; const x = i % W, y = (i / W) | 0;
+    for (const [dx, dy] of DIR4) {
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+      const n = ny * W + nx;
+      if (d[n] >= 0 || !pass(g[n])) continue;
+      d[n] = d[i] + 1; q[t++] = n;
+    }
+  }
+  return d;
+}
+
+// ---------- świat gry: kolizje, linia wzroku, pola odległości ----------
+let G = null; // bieżący przebieg lochu
+
+const tileOf = (v) => Math.floor(v / T);
+function solidT(tx, tz) {
+  const m = G.map;
+  if (tx < 0 || tz < 0 || tx >= m.W || tz >= m.H) return true;
+  return m.g[tz * m.W + tx] !== 0;
+}
+const solidAt = (x, z) => solidT(tileOf(x), tileOf(z));
+
+// kolizja koło–kafelek: wypchnięcie z każdego zajętego kafelka w zasięgu promienia
+function collide(e) {
+  const r = e.r;
+  const x0 = tileOf(e.x - r), x1 = tileOf(e.x + r), z0 = tileOf(e.z - r), z1 = tileOf(e.z + r);
+  for (let tz = z0; tz <= z1; tz++) for (let tx = x0; tx <= x1; tx++) {
+    if (!solidT(tx, tz)) continue;
+    const cx = clamp(e.x, tx * T, tx * T + T), cz = clamp(e.z, tz * T, tz * T + T);
+    const dx = e.x - cx, dz = e.z - cz, d2 = dx * dx + dz * dz;
+    if (d2 >= r * r) continue;
+    if (d2 > 1e-9) {
+      const d = Math.sqrt(d2);
+      e.x += (dx / d) * (r - d); e.z += (dz / d) * (r - d);
+    } else {
+      // środek wewnątrz kafelka – wypchnij najkrótszą drogą
+      const l = e.x - tx * T, rr = tx * T + T - e.x, u = e.z - tz * T, b = tz * T + T - e.z;
+      const m = Math.min(l, rr, u, b);
+      if (m === l) e.x = tx * T - r; else if (m === rr) e.x = tx * T + T + r; else if (m === u) e.z = tz * T - r; else e.z = tz * T + T + r;
+    }
+  }
+}
+// ruch z krokami pośrednimi – nic nie przenika ścian (także dash)
+function moveEnt(e, dx, dz) {
+  const len = Math.hypot(dx, dz);
+  if (len < 1e-6) return;
+  const n = Math.max(1, Math.ceil(len / (e.r * 0.5)));
+  for (let i = 0; i < n; i++) { e.x += dx / n; e.z += dz / n; collide(e); }
+}
+function los(ax, az, bx, bz) {
+  const d = Math.hypot(bx - ax, bz - az);
+  const n = Math.ceil(d / 0.4);
+  for (let i = 1; i < n; i++) {
+    const t = i / n;
+    if (solidAt(ax + (bx - ax) * t, az + (bz - az) * t)) return false;
+  }
+  return true;
+}
+// pole odległości od wielu źródeł (BFS po aktualnej mapie, drzwi zamknięte = ściana)
+function field(sources) {
+  const m = G.map, W = m.W, H = m.H;
+  const d = new Int16Array(W * H).fill(-1);
+  const q = new Int32Array(W * H);
+  let h = 0, t = 0;
+  for (const s of sources) {
+    if (s < 0 || s >= W * H || m.g[s] !== 0 || d[s] === 0) continue;
+    d[s] = 0; q[t++] = s;
+  }
+  while (h < t) {
+    const i = q[h++]; const x = i % W, y = (i / W) | 0;
+    for (let k = 0; k < 4; k++) {
+      const nx = x + DIR4[k][0], ny = y + DIR4[k][1];
+      if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+      const n = ny * W + nx;
+      if (d[n] >= 0 || m.g[n] !== 0) continue;
+      d[n] = d[i] + 1; q[t++] = n;
+    }
+  }
+  return d;
+}
+const tileIdx = (x, z) => { const tx = tileOf(x), tz = tileOf(z); return (tx < 0 || tz < 0 || tx >= G.map.W || tz >= G.map.H) ? -1 : tz * G.map.W + tx; };
+const fieldAt = (f, x, z) => { const i = tileIdx(x, z); return i < 0 || !f ? -1 : f[i]; };
+// kierunek „w dół” pola odległości (8 sąsiadów, bez ścinania narożników)
+function fieldDir(f, x, z) {
+  if (!f) return null;
+  const tx = tileOf(x), tz = tileOf(z), W = G.map.W;
+  const cur = fieldAt(f, x, z);
+  if (cur < 0) return null;
+  let best = cur, bx = 0, bz = 0, found = false;
+  for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+    if (!dx && !dz) continue;
+    const nx = tx + dx, nz = tz + dz;
+    if (solidT(nx, nz)) continue;
+    if (dx && dz && (solidT(tx + dx, tz) || solidT(tx, tz + dz))) continue;
+    const v = f[nz * W + nx];
+    if (v < 0) continue;
+    const score = v + (dx && dz ? 0.1 : 0);
+    if (score < best) { best = score; bx = nx; bz = nz; found = true; }
+  }
+  if (!found) return null;
+  const cx = bx * T + T / 2, cz = bz * T + T / 2;
+  const l = Math.hypot(cx - x, cz - z) || 1;
+  return { x: (cx - x) / l, z: (cz - z) / l };
+}
+
+// ================================================================
+//  ŚWIAT 3D (Three.js r128)
+// ================================================================
+let renderer = null, scene = null, camera = null, level = null;
+let ambLight, dirLight, playerLight, torchLights = [];
+const GEO = {}, MATC = {};
+let levelDisposables = [];
+
+function init3D() {
+  renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x05060b);
+  camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
+  GEO.box = new THREE.BoxGeometry(1, 1, 1);
+  GEO.sphere = new THREE.SphereGeometry(0.5, 12, 8);
+  GEO.cone = new THREE.ConeGeometry(0.5, 1, 8);
+  GEO.ring = new THREE.RingGeometry(0.62, 0.9, 40); GEO.ring.rotateX(-Math.PI / 2);
+  GEO.disc = new THREE.CircleGeometry(0.62, 32); GEO.disc.rotateX(-Math.PI / 2);
+  GEO.torus = new THREE.TorusGeometry(1.15, 0.13, 8, 40);
+  GEO.portal = new THREE.CircleGeometry(1.05, 32);
+  ambLight = new THREE.AmbientLight(0xffffff, 0.5);
+  dirLight = new THREE.DirectionalLight(0xffffff, 0.3);
+  dirLight.position.set(8, 20, 10);
+  playerLight = new THREE.PointLight(0x7ab0ff, 1.1, 16, 1.5);
+  scene.add(ambLight, dirLight, dirLight.target, playerLight);
+  for (let i = 0; i < 6; i++) { const l = new THREE.PointLight(0xffaa55, 0, 15, 1.6); torchLights.push(l); scene.add(l); }
+}
+// wspólne materiały (z pamięcią podręczną)
+function lam(c, em, emI) {
+  const k = 'l' + c + '_' + (em || 0) + '_' + (emI || 0);
+  return MATC[k] || (MATC[k] = new THREE.MeshLambertMaterial({ color: c, emissive: em || 0, emissiveIntensity: emI || 1 }));
+}
+function glow(c, op) {
+  const k = 'g' + c + '_' + (op || 1);
+  return MATC[k] || (MATC[k] = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op || 1, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+}
+function basic(c) { const k = 'b' + c; return MATC[k] || (MATC[k] = new THREE.MeshBasicMaterial({ color: c })); }
+function shadowMat() {
+  return MATC.shadow || (MATC.shadow = new THREE.MeshPhongMaterial({ color: 0x05060a, emissive: 0x081c4a, specular: 0x5a9aff, shininess: 80 }));
+}
+const shade = (c, f) => {
+  const r = Math.min(255, ((c >> 16) & 255) * f), g = Math.min(255, ((c >> 8) & 255) * f), b = Math.min(255, (c & 255) * f);
+  return (r << 16) | (g << 8) | b;
+};
+function addBox(parent, mat, w, h, d, x, y, z) {
+  const m = new THREE.Mesh(GEO.box, mat);
+  m.scale.set(w, h, d); m.position.set(x, y, z);
+  parent.add(m); return m;
+}
+
+// Postać z brył: tułów, głowa, ręce, nogi (animacja chodu), świecące oczy, rogi u bossów.
+// Model patrzy w stronę +Z.
+function makeChar(o) {
+  const g = new THREE.Group();
+  const p = { quad: !!o.quad, legs: [], arms: [], mats: [] };
+  // gracz dostaje własne materiały (przezroczystość przy Ukryciu, błysk przy trafieniu)
+  const ownMat = (c) => { const m = new THREE.MeshLambertMaterial({ color: c }); p.mats.push(m); levelDisposables.push(m); return m; };
+  const body = o.shadow ? shadowMat() : o.own ? ownMat(o.color) : lam(o.color);
+  const dark = o.shadow ? shadowMat() : o.own ? ownMat(shade(o.color, 0.6)) : lam(shade(o.color, 0.6));
+  const eye = o.shadow ? glow(0x7fd4ff) : basic(o.eyes);
+  const inner = new THREE.Group(); g.add(inner); p.inner = inner;
+  if (!o.quad) {
+    for (const sx of [-0.17, 0.17]) {
+      const hip = new THREE.Group(); hip.position.set(sx, 0.9, 0); inner.add(hip);
+      addBox(hip, dark, 0.23, 0.9, 0.25, 0, -0.45, 0);
+      p.legs.push(hip);
+    }
+    p.torso = addBox(inner, body, 0.64, 0.78, 0.38, 0, 1.28, 0);
+    p.head = addBox(inner, body, 0.42, 0.42, 0.42, 0, 1.9, 0);
+    for (const sx of [-0.1, 0.1]) addBox(inner, eye, 0.09, 0.055, 0.03, sx, 1.93, 0.215);
+    for (const sx of [-0.43, 0.43]) {
+      const sh = new THREE.Group(); sh.position.set(sx, 1.6, 0); inner.add(sh);
+      addBox(sh, body, 0.19, 0.72, 0.21, 0, -0.34, 0);
+      p.arms.push(sh);
+    }
+    if (o.sword) {
+      const blade = addBox(p.arms[1], o.shadow ? glow(0x4fa0ff, 0.9) : lam(0x9fc8ff, 0x2a6ad8, 0.9), 0.07, 0.07, 1.25, 0, -0.68, 0.55);
+      addBox(p.arms[1], dark, 0.3, 0.06, 0.08, 0, -0.68, 0.0);
+      p.blade = blade;
+    }
+    if (o.cape) addBox(inner, lam(0x0c1630), 0.6, 1.0, 0.06, 0, 1.1, -0.22);
+    if (o.horns) for (const sx of [-1, 1]) {
+      const h = new THREE.Mesh(GEO.cone, lam(0x2a1a10, 0x401000, 0.6));
+      h.scale.set(0.12, 0.42, 0.12); h.position.set(sx * 0.16, 2.24, 0); h.rotation.z = -sx * 0.45; inner.add(h);
+    }
+    p.top = 2.35;
+  } else {
+    p.torso = addBox(inner, body, 0.56, 0.5, 1.15, 0, 0.78, 0);
+    p.head = addBox(inner, body, 0.44, 0.4, 0.48, 0, 1.0, 0.72);
+    addBox(inner, dark, 0.26, 0.2, 0.32, 0, 0.9, 1.05);
+    for (const sx of [-0.12, 0.12]) addBox(inner, eye, 0.08, 0.06, 0.03, sx, 1.06, 0.97);
+    for (const sx of [-0.15, 0.15]) { const e = new THREE.Mesh(GEO.cone, dark); e.scale.set(0.1, 0.22, 0.1); e.position.set(sx, 1.28, 0.66); inner.add(e); }
+    addBox(inner, dark, 0.12, 0.12, 0.5, 0, 0.92, -0.72).rotation.x = 0.6;
+    for (const [sx, sz] of [[-0.2, 0.4], [0.2, -0.4], [0.2, 0.4], [-0.2, -0.4]]) {
+      const hip = new THREE.Group(); hip.position.set(sx, 0.58, sz); inner.add(hip);
+      addBox(hip, dark, 0.15, 0.58, 0.16, 0, -0.29, 0);
+      p.legs.push(hip);
+    }
+    if (o.horns) for (const sx of [-1, 1]) {
+      const h = new THREE.Mesh(GEO.cone, lam(0x2a1a10, 0x401000, 0.6));
+      h.scale.set(0.1, 0.38, 0.1); h.position.set(sx * 0.15, 1.32, 0.62); h.rotation.z = -sx * 0.5; h.rotation.x = -0.3; inner.add(h);
+    }
+    p.top = 1.45;
+  }
+  if (o.shadow) {
+    // niebieski płomień nad głową i świecący krąg pod stopami
+    const fl = new THREE.Group(); fl.position.y = p.top + 0.15; inner.add(fl);
+    const f1 = new THREE.Mesh(GEO.cone, glow(0x2f7dff, 0.75)); f1.scale.set(0.34, 0.6, 0.34); fl.add(f1);
+    const f2 = new THREE.Mesh(GEO.cone, glow(0x9fdcff, 0.8)); f2.scale.set(0.16, 0.38, 0.16); f2.position.y = -0.05; fl.add(f2);
+    p.flame = fl;
+    const ring = new THREE.Mesh(GEO.ring, glow(0x2f86ff, 0.85)); ring.position.y = 0.04; g.add(ring);
+    const disc = new THREE.Mesh(GEO.disc, glow(0x123a90, 0.45)); disc.position.y = 0.03; g.add(disc);
+    p.ring = ring;
+  }
+  g.scale.setScalar(o.scale || 1);
+  return { g, p };
+}
+function animChar(m, e, dt) {
+  const p = m.p;
+  e.walk = (e.walk || 0) + dt * (e.moving ? 9 + (e.spdAnim || 0) : 0);
+  const sw = e.moving ? Math.sin(e.walk) * 0.65 : 0;
+  if (p.quad) {
+    p.legs[0].rotation.x = sw; p.legs[1].rotation.x = sw; p.legs[2].rotation.x = -sw; p.legs[3].rotation.x = -sw;
+    const lunge = e.atkAnim > 0 ? Math.sin((1 - e.atkAnim / 0.3) * Math.PI) : 0;
+    p.inner.position.z = lunge * 0.5; p.head.rotation.x = -lunge * 0.4;
+  } else {
+    p.legs[0].rotation.x = sw; p.legs[1].rotation.x = -sw;
+    p.arms[0].rotation.x = -sw * 0.7;
+    if (e.atkAnim > 0) {
+      const t = 1 - e.atkAnim / 0.3;
+      p.arms[1].rotation.x = -2.2 + t * 2.6; p.arms[1].rotation.z = -0.6 + t * 1.0;
+    } else { p.arms[1].rotation.x = sw * 0.7; p.arms[1].rotation.z = 0; }
+  }
+  if (e.atkAnim > 0) e.atkAnim -= dt;
+  if (p.flame) { const f = 1 + Math.sin(performance.now() / 90 + e.id) * 0.12; p.flame.scale.set(1, f, 1); }
+  if (p.ring) p.ring.rotation.y += dt;
+}
+
+function buildLevel() {
+  const m = G.map, th = RANKS[G.rank].th, W = m.W, H = m.H;
+  level = new THREE.Group(); scene.add(level);
+  scene.background = new THREE.Color(th.bg);
+  scene.fog = new THREE.Fog(th.fog, 18, 48);
+  ambLight.color.setHex(th.amb); ambLight.intensity = 0.42;
+  dirLight.intensity = 0.16;
+  for (const l of torchLights) { l.color.setHex(th.torch); l.intensity = 0; }
+  const own = (x) => { levelDisposables.push(x); return x; };
+  // podłoga: wszystko, co nie jest pełną ścianą
+  const floorIdx = [], wallIdx = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const v = m.g[y * W + x];
+    if (v !== 1) { floorIdx.push([x, y]); continue; }
+    let border = false;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const nx = x + dx, ny = y + dy;
+      if (nx >= 0 && ny >= 0 && nx < W && ny < H && m.g[ny * W + nx] !== 1) border = true;
+    }
+    if (border) wallIdx.push([x, y]);
+  }
+  const dummy = new THREE.Object3D(), col = new THREE.Color();
+  const fGeo = own(new THREE.BoxGeometry(T, 0.2, T));
+  const fMat = own(new THREE.MeshLambertMaterial({ color: 0xffffff }));
+  const floor = new THREE.InstancedMesh(fGeo, fMat, floorIdx.length);
+  floorIdx.forEach(([x, y], i) => {
+    dummy.position.set(x * T + T / 2, -0.1, y * T + T / 2); dummy.updateMatrix();
+    floor.setMatrixAt(i, dummy.matrix);
+    const f = 0.85 + Math.random() * 0.3 + ((x + y) % 2 ? 0.04 : -0.04);
+    col.setHex(th.floor).multiplyScalar(f); floor.setColorAt(i, col);
+  });
+  level.add(floor);
+  const wGeo = own(new THREE.BoxGeometry(T, WALL_H, T));
+  const wMat = own(new THREE.MeshLambertMaterial({ color: 0xffffff }));
+  const walls = new THREE.InstancedMesh(wGeo, wMat, wallIdx.length);
+  wallIdx.forEach(([x, y], i) => {
+    dummy.position.set(x * T + T / 2, WALL_H / 2, y * T + T / 2); dummy.updateMatrix();
+    walls.setMatrixAt(i, dummy.matrix);
+    col.setHex(th.wall).multiplyScalar(0.8 + Math.random() * 0.35); walls.setColorAt(i, col);
+  });
+  level.add(walls);
+  // ciemne wierzchy ścian – labirynt czytelny z góry
+  const cGeo = own(new THREE.PlaneGeometry(T, T)); cGeo.rotateX(-Math.PI / 2);
+  const caps = new THREE.InstancedMesh(cGeo, own(new THREE.MeshBasicMaterial({ color: shade(th.wall, 0.28) })), wallIdx.length);
+  wallIdx.forEach(([x, y], i) => { dummy.position.set(x * T + T / 2, WALL_H + 0.005, y * T + T / 2); dummy.updateMatrix(); caps.setMatrixAt(i, dummy.matrix); });
+  level.add(caps);
+  // drzwi cel, ukryte przejścia i krata sali bossa
+  G.doors = [];
+  for (const c of m.cells) {
+    const grp = new THREE.Group();
+    let cx = 0, cz = 0;
+    for (const i of c.doorTiles) { cx += (i % W) * T + T / 2; cz += Math.floor(i / W) * T + T / 2; }
+    cx /= c.doorTiles.length; cz /= c.doorTiles.length;
+    grp.position.set(cx, 0, cz);
+    const along = c.dx !== 0; // odnoga biegnie wzdłuż X → drzwi stoją w poprzek (w osi Z)
+    let rune = null;
+    if (c.secret) {
+      const mat = lam(th.wall);
+      addBox(grp, mat, along ? T : 2 * T, WALL_H, along ? 2 * T : T, 0, WALL_H / 2, 0);
+      rune = addBox(grp, own(new THREE.MeshBasicMaterial({ color: 0x5ab8ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })),
+        along ? T * 1.04 : 2 * T * 0.6, WALL_H * 0.6, along ? 2 * T * 0.6 : T * 1.04, 0, WALL_H * 0.5, 0);
+    } else {
+      const wood = lam(0x3a2414), iron = lam(0x2a2a30, th.torch, 0.06);
+      addBox(grp, wood, along ? 0.35 : 2 * T - 0.1, WALL_H - 0.1, along ? 2 * T - 0.1 : 0.35, 0, (WALL_H - 0.1) / 2, 0);
+      for (const h of [0.5, 1.3, 2.1]) addBox(grp, iron, along ? 0.42 : 2 * T - 0.05, 0.12, along ? 2 * T - 0.05 : 0.42, 0, h, 0);
+      addBox(grp, lam(0xc8a040, 0x4a3000, 0.5), along ? 0.5 : 0.18, 0.18, along ? 0.18 : 0.5, 0, 1.2, 0);
+    }
+    level.add(grp);
+    G.doors.push({ kind: c.secret ? 'secret' : 'door', tiles: c.doorTiles, mesh: grp, rune, x: cx, z: cz, open: false, t: 0, found: false });
+  }
+  if (m.gates.length) {
+    for (const i of m.gates) {
+      const grp = new THREE.Group();
+      grp.position.set((i % W) * T + T / 2, 0, Math.floor(i / W) * T + T / 2);
+      const bar = lam(0x1a1a22, th.torch, 0.35);
+      for (let k = -2; k <= 2; k++) { addBox(grp, bar, 0.12, WALL_H, 0.12, k * 0.38, WALL_H / 2, 0); addBox(grp, bar, 0.12, WALL_H, 0.12, 0, WALL_H / 2, k * 0.38); }
+      addBox(grp, bar, T, 0.14, T, 0, WALL_H - 0.1, 0);
+      level.add(grp);
+      G.doors.push({ kind: 'gate', tiles: [i], mesh: grp, x: grp.position.x, z: grp.position.z, open: false, t: 0 });
+    }
+  }
+  // pochodnie (punktowe światła przypisywane do najbliższych pochodni)
+  G.torches = [];
+  const addTorch = (fx, fy, wx, wy) => {
+    const x = fx * T + T / 2 + (wx - fx) * (T / 2 - 0.12), z = fy * T + T / 2 + (wy - fy) * (T / 2 - 0.12);
+    if (G.torches.some((t) => Math.hypot(t.x - x, t.z - z) < 7)) return;
+    const grp = new THREE.Group(); grp.position.set(x, 0, z);
+    addBox(grp, lam(0x2a1a10), 0.12, 0.5, 0.12, 0, 1.55, 0);
+    const fl = new THREE.Mesh(GEO.sphere, glow(th.torch, 0.95)); fl.scale.set(0.28, 0.42, 0.28); fl.position.y = 1.95; grp.add(fl);
+    const halo = new THREE.Mesh(GEO.sphere, glow(th.torch, 0.25)); halo.scale.setScalar(0.8); halo.position.y = 1.95; grp.add(halo);
+    level.add(grp);
+    G.torches.push({ x, z, fl, halo, ph: Math.random() * 10 });
+  };
+  const cand = [];
+  for (const [x, y] of floorIdx) {
+    if (m.g[y * W + x] !== 0) continue;
+    for (const [dx, dy] of DIR4) if (solidCell(m, x + dx, y + dy) && m.g[(y + dy) * W + x + dx] === 1) cand.push([x, y, x + dx, y + dy]);
+  }
+  shuffle(cand).forEach((c) => addTorch(c[0], c[1], c[2], c[3]));
+  // pułapki z kolcami: w korytarzach i niektórych celach
+  G.traps = [];
+  const inAnyRoom = (x, y) => m.rooms.some((r) => inRoom(r, x, y));
+  const cellTiles = new Set();
+  for (const c of m.cells) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) cellTiles.add((c.cy + dy) * W + c.cx + dx);
+  const corr = shuffle(floorIdx.filter(([x, y]) => m.g[y * W + x] === 0 && !inAnyRoom(x, y) && !cellTiles.has(y * W + x) && m.dist0[y * W + x] > 6));
+  const addTrap = (x, y) => {
+    if (G.traps.some((t) => Math.abs(t.tx - x) + Math.abs(t.ty - y) < 3)) return;
+    const grp = new THREE.Group(); grp.position.set(x * T + T / 2, 0, y * T + T / 2);
+    const plate = addBox(grp, own(new THREE.MeshLambertMaterial({ color: 0x2a2626, emissive: 0x000000 })), 1.7, 0.06, 1.7, 0, 0.02, 0);
+    const sp = new THREE.Group(); grp.add(sp);
+    const sm = lam(0xb8b8c0);
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const c = new THREE.Mesh(GEO.cone, sm); c.scale.set(0.2, 0.75, 0.2); c.position.set(a * 0.5, 0, b * 0.5); sp.add(c); }
+    sp.position.y = -0.4;
+    level.add(grp);
+    G.traps.push({ tx: x, ty: y, x: grp.position.x, z: grp.position.z, plate, sp, period: rand(2.6, 3.6), off: rand(0, 3), hitCycle: -1 });
+  };
+  const nTraps = 3 + G.rank * 2;
+  for (let i = 0; i < corr.length && G.traps.length < nTraps; i++) addTrap(corr[i][0], corr[i][1]);
+  // cele: ukryte skarby (skrzynie), czasem pułapka przy wejściu
+  G.chests = [];
+  for (const c of m.cells) {
+    if (Math.random() < 0.5) addTrap(c.cx - c.dx, c.cy - c.dy);
+    if (c.secret || Math.random() < 0.7) {
+      const grp = new THREE.Group(); grp.position.set(c.cx * T + T / 2 + c.dx * 0.6, 0, c.cy * T + T / 2 + c.dy * 0.6);
+      grp.rotation.y = Math.atan2(-c.dx, -c.dy);
+      const wood = lam(c.secret ? 0x4a2a6a : 0x5a3a1a), gold = lam(0xd8a830, 0x5a3a00, 0.6);
+      addBox(grp, wood, 1.0, 0.55, 0.65, 0, 0.28, 0);
+      addBox(grp, gold, 1.04, 0.08, 0.68, 0, 0.5, 0);
+      const lid = new THREE.Group(); lid.position.set(0, 0.56, -0.32); grp.add(lid);
+      addBox(lid, wood, 1.0, 0.22, 0.65, 0, 0.11, 0.32);
+      addBox(lid, gold, 0.16, 0.16, 0.06, 0, 0.0, 0.66);
+      const shine = new THREE.Mesh(GEO.sphere, glow(c.secret ? 0xc080ff : 0xffd060, 0.35)); shine.scale.setScalar(1.4); shine.position.y = 0.6; grp.add(shine);
+      level.add(grp);
+      G.chests.push({ x: grp.position.x, z: grp.position.z, lid, shine, open: false, secret: c.secret });
+    }
+  }
+  // portal (pojawia się po pokonaniu bossa)
+  const br = m.bossRoom;
+  const pa = { x: br.x + Math.floor((br.w - 2) / 2), y: br.y + Math.floor((br.h - 2) / 2) };
+  const portal = new THREE.Group();
+  let ptx = pa.x, pty = pa.y + 1;
+  for (const [ox, oy] of [[2, 0], [-2, 0], [0, 2], [0, -2], [1, 1]]) {
+    const tx = pa.x + ox, ty = pa.y + oy;
+    if (inRoom(br, tx, ty) && m.g[ty * W + tx] === 0) { ptx = tx; pty = ty; break; }
+  }
+  portal.position.set(ptx * T + T / 2, 0, pty * T + T / 2);
+  const ringM = new THREE.Mesh(GEO.torus, glow(0x6ab8ff, 0.95)); ringM.position.y = 1.35; portal.add(ringM);
+  const disc = new THREE.Mesh(GEO.portal, own(new THREE.MeshBasicMaterial({ color: 0x2050c0, transparent: true, opacity: 0.55, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }))); disc.position.y = 1.35; portal.add(disc);
+  const base = new THREE.Mesh(GEO.ring, glow(0x6ab8ff, 0.8)); base.scale.setScalar(2); base.position.y = 0.05; portal.add(base);
+  portal.visible = false;
+  level.add(portal);
+  G.portal = { x: portal.position.x, z: portal.position.z, mesh: portal, ring: ringM, disc, active: false };
+  G.bossAnchor = { x: pa.x * T + T, z: pa.y * T + T };
+}
+function solidCell(m, x, y) { return x < 0 || y < 0 || x >= m.W || y >= m.H || m.g[y * m.W + x] === 1; }
+
+function disposeLevel() {
+  if (level) { scene.remove(level); level = null; }
+  for (const d of levelDisposables) d.dispose();
+  levelDisposables = [];
+}
+
+// ================================================================
+//  PRZEBIEG LOCHU: jednostki, walka, fale
+// ================================================================
+let nextId = 1;
+let C = null; // statystyki pochodne gracza (liczone co klatkę w lochu)
+
+function log(txt, color) {
+  if (!G) return;
+  G.logs.unshift({ txt, color: color || '#cfe6ff', t: 7 });
+  if (G.logs.length > 7) G.logs.length = 7;
+}
+function bigText(txt, color, sub) { if (G) G.msg = { txt, color: color || '#ffffff', sub: sub || '', t: 2.4 }; }
+function floatText(x, z, h, txt, color, size) {
+  G.texts.push({ x: x + rand(-0.3, 0.3), z, y: h, txt, color, size: size || 16, t: 0, life: 1.0 });
+}
+function fx(o) { o.t = 0; G.fx.push(o); return o; }
+
+function startRun(rank) {
+  disposeLevel();
+  const map = genMap(rank);
+  C = calc();
+  G = {
+    rank, ng: S.ng, mult: diffMult(rank, S.ng), map, time: 0, wave: 0, state: 'play', ents: [], shadows: [], corpses: [], projs: [],
+    fx: [], texts: [], logs: [], fieldT: 0, fieldP: null, fieldE: null, msg: null, bossDead: false, waveDelay: 0, torchT: 0,
+    kills: 0, goldGot: 0, expGot: 0, itemsGot: [], endT: 0,
+  };
+  buildLevel();
+  const st = map.startTile;
+  const pm = makeChar({ color: 0x1f4d9a, eyes: 0x9fe0ff, sword: true, cape: true, own: true });
+  level.add(pm.g);
+  G.player = { id: 0, team: 'p', x: (st.x + 1) * T, z: (st.y + 1) * T, r: 0.45, hp: C.maxHp, mp: C.maxMp, face: Math.PI / 2, m: pm,
+    atkT: 0, shotT: 0, cds: {}, stealth: 0, blood: 0, dashT: 0, moving: false, atkAnim: 0, healFx: 0 };
+  S.shadows.forEach((sh, i) => {
+    const a = (i / Math.max(1, S.shadows.length)) * Math.PI * 2;
+    spawnShadow(sh, G.player.x + Math.cos(a) * 1.6, G.player.z + Math.sin(a) * 1.6);
+  });
+  computeFields();
+  startWave(1);
+  const R = RANKS[rank];
+  log(`Wkraczasz do Bramy rangi ${R.id}: ${R.name}${S.ng ? ' (NG+' + S.ng + ')' : ''}.`, R.col);
+  log('[SYSTEM] Pokonaj trzy fale wrogów i bossa.', '#7cc4ff');
+  updateCamera(1);
+}
+
+function spawnShadow(sh, x, z) {
+  const st = shadowStats(sh);
+  const k = SHADOW_NAMES.indexOf(sh.name);
+  const m = makeChar({ shadow: true, quad: sh.quad, sword: !sh.quad && k !== 3, scale: st.sc * (sh.elite ? 1.15 : 1) });
+  level.add(m.g);
+  const e = { id: nextId++, team: 's', data: sh, name: sh.name, x, z, r: 0.42 * st.sc, hp: st.hp, maxHp: st.hp, dmg: st.dmg, spd: st.spd,
+    atkCd: st.cd, atkT: rand(0, 0.5), m, moving: false, atkAnim: 0, wind: 0, think: 0, down: false };
+  collide(e);
+  G.shadows.push(e);
+  return e;
+}
+function shadowStats(sh) {
+  const k = SHADOW_NAMES.indexOf(sh.name);
+  let hp = 80 + sh.lvl * 32, dmg = 8 + sh.lvl * 5.5, spd = 5.8, cd = 1.0, sc = 1;
+  if (k === 0) dmg *= 1.5;
+  if (k === 1) { spd *= 1.6; cd = 0.6; }
+  if (k === 2) dmg *= 2;
+  if (k === 3) { hp *= 2.5; sc = 1.35; }
+  if (sh.elite) { hp *= 1.3; dmg *= 1.3; }
+  return { hp: Math.round(hp), dmg: Math.round(dmg), spd, cd, sc };
+}
+
+function makeEnemy(type, x, z, boss) {
+  const R = RANKS[G.rank], th = R.th, mult = G.mult;
+  const base = R.mobs[boss ? 0 : type];
+  const sc = boss ? (base.sc || 1) * 1.9 : (base.sc || 1);
+  const m = makeChar({ color: boss ? shade(th.enemy, 0.75) : type ? shade(th.enemy, 1.25) : th.enemy, eyes: boss ? 0xff3030 : th.eyes,
+    quad: base.quad, horns: boss, scale: sc, sword: !base.quad && !base.ranged });
+  level.add(m.g);
+  const hp = Math.round(50 * mult * (boss ? 15 : base.hp));
+  const e = {
+    id: nextId++, team: 'e', type, boss, name: boss ? R.boss.n : base.n, x, z, r: (base.quad ? 0.5 : 0.42) * sc, hp, maxHp: hp,
+    dmg: 6 * Math.pow(mult, 0.85) * base.dmg * (boss ? 2.5 : 1), spd: base.spd * (boss ? 0.85 : 1) * (1 + G.ng * 0.05), ranged: !boss && !!base.ranged,
+    atkCd: boss ? 1.4 : base.ranged ? 2.0 : 1.25, atkT: rand(0.3, 1.2), m, quad: !!base.quad, sc, aggro: false, stun: 0, kx: 0, kz: 0,
+    think: rand(0, 0.2), wind: 0, moving: false, atkAnim: 0, lostT: 0, slamT: 4, channel: 0, face: rand(0, 6.28),
+    exp: Math.round(12 * mult * (boss ? 15 : 1)), trapCycle: -1,
+  };
+  collide(e);
+  G.ents.push(e);
+  return e;
+}
+
+function startWave(n) {
+  G.wave = n;
+  const m = G.map, W = m.W;
+  if (n <= 3) {
+    const count = 7 + G.rank * 2 + G.ng * 3 + (n - 1);
+    const cellT = new Set();
+    for (const c of m.cells) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) cellT.add((c.cy + dy) * W + c.cx + dx);
+    const cand = [];
+    for (let i = 0; i < m.g.length; i++) {
+      const x = i % W, y = (i / W) | 0;
+      if (m.g[i] !== 0 || inRoom(m.start, x, y) || inRoom(m.bossRoom, x, y) || cellT.has(i)) continue;
+      const d = G.fieldP ? G.fieldP[i] : -1;
+      if (d >= 0 && d < 9) continue;
+      cand.push(i);
+    }
+    shuffle(cand);
+    const used = [];
+    for (const i of cand) {
+      if (used.length >= count) break;
+      const x = i % W, y = (i / W) | 0;
+      if (used.some((u) => Math.abs(u[0] - x) + Math.abs(u[1] - y) < 3)) continue;
+      used.push([x, y]);
+      makeEnemy(Math.random() < 0.32 ? 1 : 0, x * T + T / 2, y * T + T / 2, false);
+    }
+    bigText(`Fala ${n} / 3`, '#ffd76a', `Wrogowie: ${used.length}`);
+    log(`[SYSTEM] Fala ${n}: ${used.length} wrogów w lochu.`, '#ffd76a');
+  } else {
+    for (const d of G.doors) if (d.kind === 'gate') openDoor(d);
+    const a = G.bossAnchor;
+    const boss = makeEnemy(0, a.x, a.z, true);
+    boss.aggro = false;
+    const esc = 3 + G.rank;
+    for (let i = 0; i < esc; i++) {
+      const ang = (i / esc) * Math.PI * 2;
+      const e = makeEnemy(Math.random() < 0.35 ? 1 : 0, a.x + Math.cos(ang) * 3, a.z + Math.sin(ang) * 3, false);
+      e.guard = true;
+    }
+    bigText('BOSS: ' + boss.name, '#ff5a5a', 'Krata sali bossa się otwiera');
+    log(`[SYSTEM] Pojawił się boss: ${boss.name}!`, '#ff7a7a');
+    G.fieldT = 0;
+  }
+}
+
+function computeFields() {
+  const p = G.player;
+  G.fieldP = field([tileIdx(p.x, p.z)]);
+  const src = [];
+  for (const e of G.ents) src.push(tileIdx(e.x, e.z));
+  G.fieldE = src.length ? field(src) : null;
+  G.fieldPortal = G.portal.active ? field([tileIdx(G.portal.x, G.portal.z)]) : null;
+}
+
+function openDoor(d) {
+  if (d.open) return;
+  d.open = true; d.t = 0;
+  for (const i of d.tiles) G.map.g[i] = 0;
+  G.fieldT = 0;
+  if (d.kind === 'door') log('Drzwi celi otwierają się.', '#d8c8a0');
+  if (d.kind === 'secret') log('Ukryte przejście! Za ścianą jest skrytka.', '#9fd4ff');
+}
+
+// ---------- obrażenia ----------
+function dealDamage(src, t, base, o) {
+  o = o || {};
+  if (t.dead || t.down) return 0;
+  let d = base * rand(0.9, 1.1);
+  let crit = false;
+  if (src === G.player) {
+    if (Math.random() * 100 < C.crit) { crit = true; d *= C.critMul; S.cnt.crits++; }
+    if (G.player.blood > 0) d *= 1.5;
+    if (G.player.stealth > 0) { d *= 2; G.player.stealth = 0; log('Atak z ukrycia! (×2)', '#bfa0ff'); }
+  } else if (src && src.team === 's' && Math.random() < 0.1) { crit = true; d *= 1.8; }
+  d = Math.max(1, Math.round(d));
+  t.hp -= d;
+  if (t.team === 'e') { t.aggro = true; t.lostT = 0; }
+  if (src === G.player && G.player.blood > 0) G.player.hp = Math.min(C.maxHp, G.player.hp + d * 0.2);
+  const col = src === G.player ? (crit ? '#ffe14a' : '#ffffff') : src && src.team === 's' ? '#7cc4ff' : '#ffffff';
+  floatText(t.x, t.z, 2.2 * (t.sc || 1), (crit ? 'KRYT! ' : '') + fmt(d), col, crit ? 22 : 16);
+  if (o.kb) { const a = Math.atan2(t.z - (src ? src.z : t.z), t.x - (src ? src.x : t.x)); t.kx += Math.cos(a) * o.kb; t.kz += Math.sin(a) * o.kb; }
+  if (t.hp <= 0) killEnemy(t);
+  return d;
+}
+function killEnemy(e) {
+  e.dead = true;
+  G.ents.splice(G.ents.indexOf(e), 1);
+  G.kills++; S.cnt.kills++;
+  if (e.boss) { S.cnt.bosses++; G.bossDead = true; }
+  // ciało do wskrzeszenia
+  e.m.p.inner.rotation.z = Math.PI / 2; e.m.p.inner.position.y = 0.35 * (e.quad ? 0.6 : 1);
+  G.corpses.push({ x: e.x, z: e.z, m: e.m, t: e.boss ? 9999 : 14, name: e.name, boss: e.boss, quad: e.quad });
+  fx({ type: 'ring', x: e.x, z: e.z, rad: 1.6 * (e.sc || 1), life: 0.5, color: '120,40,200' });
+  gainExp(e.exp);
+  const gold = Math.round(rand(2, 6) * G.mult * (e.boss ? 25 : 1));
+  S.gold += gold; G.goldGot += gold;
+  if (e.boss) {
+    for (let i = 0; i < 2; i++) gainItem(rollItem(G.rank, 2));
+    G.portal.active = true; G.portal.mesh.visible = true;
+    bigText('Boss pokonany!', '#7cc4ff', 'Wskrześ jego cień (X) i wejdź do portalu');
+    log(`[SYSTEM] ${e.name} pokonany. Otworzył się portal.`, '#7cc4ff');
+    G.fieldT = 0;
+  } else if (Math.random() < 0.12) gainItem(rollItem(G.rank, 0));
+}
+function gainExp(x) {
+  S.exp += x; G.expGot += x;
+  while (S.exp >= expNeed(S.lvl)) {
+    S.exp -= expNeed(S.lvl); S.lvl++; S.pts += 4;
+    C = calc();
+    G.player.hp = C.maxHp; G.player.mp = C.maxMp;
+    bigText('AWANS! Poziom ' + S.lvl, '#7cc4ff', '+4 punkty statystyk (w mieście)');
+    log(`[SYSTEM] Osiągnięto poziom ${S.lvl}. Odzyskano zdrowie i manę.`, '#7cc4ff');
+    const sk = SKILLS.find((s) => s.lvl === S.lvl);
+    if (sk) log(`[SYSTEM] Nowa umiejętność: ${sk.n} (${sk.k})!`, '#ffd76a');
+    fx({ type: 'ring', x: G.player.x, z: G.player.z, rad: 3, life: 0.8, color: '90,180,255' });
+  }
+  for (const s of G.shadows) {
+    if (s.down) continue;
+    const sh = s.data;
+    sh.exp += Math.round(x * 0.35);
+    while (sh.exp >= shadowExpNeed(sh.lvl)) {
+      sh.exp -= shadowExpNeed(sh.lvl); sh.lvl++;
+      const st = shadowStats(sh);
+      s.maxHp = st.hp; s.hp = st.hp; s.dmg = st.dmg;
+      floatText(s.x, s.z, 2.6, sh.name + ' – poz. ' + sh.lvl, '#7cc4ff', 15);
+    }
+  }
+}
+function gainItem(it) {
+  const slot = SLOTS[it.s], cur = S.eq[slot.id];
+  const name = `${it.n} [${RAR[it.r].n}]`;
+  G.itemsGot.push(it);
+  if (!cur || itemPow(it) > itemPow(cur)) {
+    if (cur) { const g = Math.round(itemPow(cur) * 2); S.gold += g; G.goldGot += g; }
+    S.eq[slot.id] = it;
+    C = calc();
+    log(`Łup: ${name} – założono (${slot.n}).`, RAR[it.r].c);
+    S.loot.unshift({ n: it.n, r: it.r, s: it.s, eq: true });
+  } else {
+    const g = Math.round(itemPow(it) * 2); S.gold += g; G.goldGot += g;
+    log(`Łup: ${name} – sprzedano za ${g} zł.`, RAR[it.r].c);
+    S.loot.unshift({ n: it.n, r: it.r, s: it.s, eq: false, g });
+  }
+  S.loot.length = Math.min(S.loot.length, 14);
+  save();
+}
+function hurtPlayer(d, o) {
+  const p = G.player;
+  if (G.state !== 'play' || p.dashT > 0) return;
+  o = o || {};
+  if (!o.trap && Math.random() * 100 < C.dodge) { floatText(p.x, p.z, 2.4, 'Unik!', '#9fe0ff', 15); return; }
+  d = Math.max(1, Math.round(d * (1 - C.def)));
+  p.hp -= d;
+  p.hurtT = 0.25;
+  floatText(p.x, p.z, 2.4, '-' + fmt(d), '#ff5a5a', 17);
+  if (p.hp <= 0) { p.hp = 0; lose(); }
+}
+function hurtShadow(s, d) {
+  if (s.down) return;
+  d = Math.max(1, Math.round(d));
+  s.hp -= d;
+  floatText(s.x, s.z, 2.2, '-' + fmt(d), '#ff9a9a', 13);
+  if (s.hp <= 0) {
+    s.down = true; s.m.g.visible = false;
+    fx({ type: 'ring', x: s.x, z: s.z, rad: 1.5, life: 0.6, color: '60,140,255' });
+    log(`${s.name} rozpada się w cień – wróci po wyjściu z lochu.`, '#7cc4ff');
+  }
+}
+
+// ---------- akcje gracza ----------
+function aimDir() {
+  const p = G.player;
+  return { x: Math.sin(p.face), z: Math.cos(p.face) };
+}
+function meleeAttack() {
+  const p = G.player;
+  p.atkT = C.atkCd; p.atkAnim = 0.3;
+  const reach = 2.4;
+  fx({ type: 'arc', x: p.x, z: p.z, ang: p.face, rad: reach, life: 0.22, color: p.blood > 0 ? '255,80,80' : '150,210,255' });
+  for (const e of G.ents.slice()) {
+    const dx = e.x - p.x, dz = e.z - p.z, d = Math.hypot(dx, dz);
+    if (d > reach + e.r) continue;
+    if (d > 1.1 && Math.abs(angDiff(Math.atan2(dx, dz), p.face)) > 1.2) continue;
+    if (!los(p.x, p.z, e.x, e.z)) continue;
+    dealDamage(p, e, C.dmg, { kb: 3 });
+  }
+}
+function shoot() {
+  const p = G.player;
+  if (p.mp < 5) { if (!p.noMpT) { log('Za mało many.', '#8fa3c4'); p.noMpT = 1; } return; }
+  p.mp -= 5; p.shotT = 0.3; p.atkAnim = 0.2;
+  const a = aimDir();
+  addProj(p.x + a.x * 0.8, p.z + a.z * 0.8, a.x * 24, a.z * 24, 'p', C.magic, 0x6ab8ff);
+}
+function addProj(x, z, vx, vz, team, dmg, color) {
+  const mesh = new THREE.Mesh(GEO.sphere, glow(color, 0.95));
+  mesh.scale.setScalar(team === 'p' ? 0.42 : 0.5);
+  mesh.position.set(x, 1.2, z);
+  level.add(mesh);
+  G.projs.push({ x, z, vx, vz, team, dmg, life: 2.2, mesh, r: 0.2 });
+}
+function useSkill(id) {
+  if (!G || G.state !== 'play') return;
+  const p = G.player;
+  const sk = SKILLS.find((s) => s.id === id);
+  if (sk && S.lvl < sk.lvl) { log(`${sk.n} odblokujesz na poziomie ${sk.lvl}.`, '#8fa3c4'); return; }
+  const cost = sk ? sk.mp : id === 'heal' ? 25 : 0, cd = sk ? sk.cd : id === 'heal' ? 10 : 0;
+  if ((p.cds[id] || 0) > 0) return;
+  if (p.mp < cost) { log('Za mało many.', '#8fa3c4'); return; }
+  p.mp -= cost; p.cds[id] = cd;
+  const a = aimDir();
+  switch (id) {
+    case 'dash':
+      p.dashT = 0.22; p.dashDir = a; p.dashHit = new Set();
+      fx({ type: 'line', x: p.x, z: p.z, x2: p.x + a.x * 6, z2: p.z + a.z * 6, life: 0.3, color: '120,200,255' });
+      break;
+    case 'cut':
+      p.atkAnim = 0.3;
+      fx({ type: 'ring', x: p.x, z: p.z, rad: 4.2, life: 0.35, color: '160,220,255', w: 6 });
+      for (let k = 0; k < 4; k++) fx({ type: 'arc', x: p.x, z: p.z, ang: p.face + k * Math.PI / 2, rad: 3.6, life: 0.3, color: '200,235,255' });
+      for (const e of G.ents.slice()) if (Math.hypot(e.x - p.x, e.z - p.z) < 4.2 + e.r && los(p.x, p.z, e.x, e.z)) dealDamage(p, e, C.dmg * 3.5, { kb: 5 });
+      break;
+    case 'stealth':
+      p.stealth = 5;
+      for (const e of G.ents) { e.aggro = false; e.lostT = 0; }
+      log('Ukrycie: wrogowie tracą cię z oczu.', '#bfa0ff');
+      break;
+    case 'blood':
+      p.blood = 8;
+      log('Krwiożerczość: +50% obrażeń, kradzież życia.', '#ff7a7a');
+      fx({ type: 'ring', x: p.x, z: p.z, rad: 2.5, life: 0.5, color: '255,60,60' });
+      break;
+    case 'tk': {
+      const R = C.tkRange;
+      fx({ type: 'ring', x: p.x, z: p.z, rad: R, life: 0.5, color: '170,120,255', w: 8 });
+      for (const e of G.ents.slice()) {
+        const d = Math.hypot(e.x - p.x, e.z - p.z);
+        if (d > R + e.r) continue;
+        const f = (C.tkPow + 4) * (e.boss ? 0.35 : 1);
+        const ang = Math.atan2(e.z - p.z, e.x - p.x);
+        e.kx += Math.cos(ang) * f * 2; e.kz += Math.sin(ang) * f * 2;
+        e.stun = e.boss ? 1 : 2;
+        dealDamage(p, e, C.magic * 1.5, {});
+      }
+      log('Dominacja Władcy!', '#bfa0ff');
+      break;
+    }
+    case 'heal': {
+      const h = Math.round(C.heal + C.maxHp * 0.15);
+      p.hp = Math.min(C.maxHp, p.hp + h);
+      floatText(p.x, p.z, 2.6, '+' + fmt(h), '#6aff8a', 18);
+      fx({ type: 'ring', x: p.x, z: p.z, rad: 2.2, life: 0.6, color: '90,255,140' });
+      for (const s of G.shadows) if (!s.down) { s.hp = Math.min(s.maxHp, s.hp + h + s.maxHp * 0.3); fx({ type: 'ring', x: s.x, z: s.z, rad: 1.4, life: 0.5, color: '90,255,140' }); }
+      break;
+    }
+  }
+}
+function nearestCorpse(maxD) {
+  const p = G.player;
+  let best = null, bd = maxD;
+  for (const c of G.corpses) { const d = Math.hypot(c.x - p.x, c.z - p.z); if (d < bd) { bd = d; best = c; } }
+  return best;
+}
+function tryRaise() {
+  if (!G || G.state !== 'play') return;
+  const p = G.player;
+  const c = nearestCorpse(2.8);
+  if (!c) { log('Podejdź do ciała pokonanego wroga, aby go wskrzesić.', '#8fa3c4'); return; }
+  if (S.shadows.length >= 6) { log('Armia cieni jest pełna (6/6). Uwolnij cień w mieście.', '#8fa3c4'); return; }
+  if (p.mp < 15) { log('Za mało many (15).', '#8fa3c4'); return; }
+  p.mp -= 15;
+  removeCorpse(c);
+  const chance = c.boss ? 100 : C.raise;
+  if (Math.random() * 100 >= chance) {
+    floatText(c.x, c.z, 1.6, 'Wskrzeszenie nieudane', '#8fa3c4', 15);
+    log(`Cień ${c.name} rozwiał się (szansa ${Math.round(chance)}%).`, '#8fa3c4');
+    return;
+  }
+  const name = SHADOW_NAMES.find((n) => !S.shadows.some((s) => s.name === n));
+  const sh = { name, src: c.name, lvl: 1 + G.rank * 4 + (c.boss ? 6 : 0) + S.ng * 6, exp: 0, quad: !!c.quad, elite: !!c.boss };
+  S.shadows.push(sh);
+  S.cnt.raises++;
+  spawnShadow(sh, c.x, c.z);
+  fx({ type: 'ring', x: c.x, z: c.z, rad: 2.6, life: 0.8, color: '60,140,255', w: 6 });
+  bigText('POWSTAŃ!', '#7cc4ff', `${name} (z: ${c.name}) dołącza do armii cieni`);
+  log(`[SYSTEM] ${name} dołącza do armii cieni.`, '#7cc4ff');
+  save();
+}
+function removeCorpse(c) {
+  G.corpses.splice(G.corpses.indexOf(c), 1);
+  level.remove(c.m.g);
+}
+
+// ---------- koniec przebiegu ----------
+function win() {
+  if (G.state !== 'play') return;
+  G.state = 'win'; G.endT = 0;
+  const r = G.rank, first = !S.cleared[r];
+  S.cleared[r] = true; S.cnt.clears++;
+  const key = r + (S.ng ? '_ng' + S.ng : '');
+  const prev = S.best[key];
+  G.newBest = !prev || G.time < prev;
+  if (G.newBest) S.best[key] = Math.round(G.time * 10) / 10;
+  const bonus = Math.round(40 * G.mult);
+  S.gold += bonus; G.goldGot += bonus;
+  if (r === 5 && !S.completed) { S.completed = true; }
+  if (!S.seen['post' + r]) S.pendingStory = { r, part: 'post' };
+  G.first = first;
+  save();
+}
+function lose() {
+  if (G.state !== 'play') return;
+  G.state = 'lose'; G.endT = 0;
+  const lost = Math.round(S.gold * 0.1);
+  S.gold -= lost; G.goldLost = lost;
+  save();
+}
+
+// ---------- aktualizacja lochu ----------
+function updateGame(dt) {
+  const p = G.player;
+  C = calc();
+  if (G.state === 'play') G.time += dt;
+  else { G.endT += dt; }
+  // pola odległości (pathfinding BFS) co 0,25 s
+  G.fieldT -= dt;
+  if (G.fieldT <= 0) { G.fieldT = 0.25; computeFields(); }
+  if (G.state === 'play') updatePlayer(dt);
+  animChar(p.m, p, dt);
+  p.m.g.position.set(p.x, 0, p.z);
+  p.m.g.rotation.y = p.face;
+  for (const mt of p.m.p.mats || []) { mt.opacity = p.stealth > 0 ? 0.3 : 1; mt.transparent = p.stealth > 0; mt.emissive && mt.emissive.setHex(p.hurtT > 0 ? 0x601010 : p.blood > 0 ? 0x300808 : 0x000000); }
+  if (p.hurtT > 0) p.hurtT -= dt;
+  if (G.state === 'play') { updateEnemies(dt); updateShadows(dt); separate(); }
+  for (const s of G.shadows) if (!s.down) { animChar(s.m, s, dt); s.m.g.position.set(s.x, 0, s.z); s.m.g.rotation.y = s.face || 0; }
+  for (const e of G.ents) { animChar(e.m, e, dt); e.m.g.position.set(e.x, 0, e.z); e.m.g.rotation.y = e.face; }
+  updateProjs(dt);
+  updateWorld(dt);
+  // fale
+  if (G.state === 'play') {
+    if (G.wave <= 3 && G.ents.length === 0) {
+      if (G.waveDelay <= 0) { G.waveDelay = 2.5; bigText(`Fala ${G.wave} pokonana`, '#9fe0ff', G.wave < 3 ? 'Nadchodzi kolejna…' : 'Krata sali bossa drga…'); }
+      G.waveDelay -= dt;
+      if (G.waveDelay <= 0) startWave(G.wave + 1);
+    }
+  }
+  for (let i = G.fx.length - 1; i >= 0; i--) { const f = G.fx[i]; f.t += dt; if (f.t >= f.life) { if (f.onEnd) f.onEnd(); G.fx.splice(i, 1); } }
+  for (let i = G.texts.length - 1; i >= 0; i--) { const t = G.texts[i]; t.t += dt; t.y += dt * 1.2; if (t.t >= t.life) G.texts.splice(i, 1); }
+  for (const l of G.logs) l.t -= dt;
+  if (G.msg) { G.msg.t -= dt; if (G.msg.t <= 0) G.msg = null; }
+  updateCamera(dt);
+}
+
+function updatePlayer(dt) {
+  const p = G.player;
+  p.mp = Math.min(C.maxMp, p.mp + C.mpReg * dt);
+  p.hp = Math.min(C.maxHp, p.hp + C.hpReg * dt);
+  for (const k in p.cds) if (p.cds[k] > 0) p.cds[k] -= dt;
+  if (p.atkT > 0) p.atkT -= dt;
+  if (p.shotT > 0) p.shotT -= dt;
+  if (p.noMpT > 0) p.noMpT -= dt;
+  if (p.stealth > 0) p.stealth -= dt;
+  if (p.blood > 0) p.blood -= dt;
+  const mv = moveInput();
+  if (p.dashT > 0) {
+    p.dashT -= dt;
+    moveEnt(p, p.dashDir.x * 28 * dt, p.dashDir.z * 28 * dt);
+    for (const e of G.ents.slice()) if (!p.dashHit.has(e.id) && Math.hypot(e.x - p.x, e.z - p.z) < e.r + 1.1) { p.dashHit.add(e.id); dealDamage(p, e, C.dmg * 1.5, { kb: 4 }); }
+    p.moving = true;
+  } else if (mv.x || mv.z) {
+    moveEnt(p, mv.x * C.spd * dt, mv.z * C.spd * dt);
+    p.moving = true;
+  } else p.moving = false;
+  p.spdAnim = C.spd - 6;
+  // celowanie: mysz, a gdy mysz stoi ~2,5 s (albo gra dotykiem/klawiaturą) – najbliższy wróg
+  const aim = currentAim(mv);
+  if (aim !== null) p.face = aim;
+  if (input.attack && p.atkT <= 0) meleeAttack();
+  if (input.shoot && p.shotT <= 0) shoot();
+}
+function nearestEnemy(x, z, maxD, needLos) {
+  let best = null, bd = maxD;
+  for (const e of G.ents) {
+    const d = Math.hypot(e.x - x, e.z - z);
+    if (d < bd && (!needLos || los(x, z, e.x, e.z))) { bd = d; best = e; }
+  }
+  return best;
+}
+function currentAim(mv) {
+  const p = G.player;
+  const now = performance.now();
+  if (input.mouseActive && now - input.mouseT < 2500 && !input.touch) {
+    const w = screenToGround(input.mx, input.my);
+    if (w) return Math.atan2(w.x - p.x, w.z - p.z);
+  }
+  const e = nearestEnemy(p.x, p.z, 12, true);
+  if (e) return Math.atan2(e.x - p.x, e.z - p.z);
+  if (mv.x || mv.z) return Math.atan2(mv.x, mv.z);
+  return null;
+}
+
+function updateEnemies(dt) {
+  const p = G.player;
+  for (const e of G.ents) {
+    if (e.atkT > 0) e.atkT -= dt;
+    // odrzut (telekineza, trafienia) z kolizją ze ścianami
+    if (Math.abs(e.kx) + Math.abs(e.kz) > 0.05) {
+      moveEnt(e, e.kx * dt, e.kz * dt);
+      const f = Math.exp(-6 * dt); e.kx *= f; e.kz *= f;
+    }
+    e.moving = false;
+    if (e.stun > 0) { e.stun -= dt; continue; }
+    // cel: cień tuż obok albo gracz
+    let tgt = null, td = 1e9;
+    for (const s of G.shadows) {
+      if (s.down) continue;
+      const d = Math.hypot(s.x - e.x, s.z - e.z);
+      if (d < 3 && d < td) { td = d; tgt = s; }
+    }
+    const dP = Math.hypot(p.x - e.x, p.z - e.z);
+    e.think -= dt;
+    if (e.think <= 0) {
+      e.think = 0.2 + Math.random() * 0.1;
+      e.seeP = dP < 16 && los(e.x, e.z, p.x, p.z);
+      const pathD = fieldAt(G.fieldP, e.x, e.z);
+      if (p.stealth > 0) e.aggro = false;
+      else if (!e.aggro) {
+        // widzi gracza albo jest blisko po drodze → atakuje; inaczej czeka
+        if ((e.seeP && dP < 14) || (pathD >= 0 && pathD <= 4)) { e.aggro = true; e.lostT = 0; if (e.boss) log(`${e.name} rusza do walki!`, '#ff7a7a'); }
+      } else {
+        if (!e.seeP && (pathD < 0 || pathD > 10)) e.lostT += 0.25; else e.lostT = 0;
+        if (e.lostT > 4 && !e.boss) e.aggro = false;
+      }
+    }
+    if (!tgt && e.aggro && p.stealth <= 0) { tgt = p; td = dP; }
+    if (!tgt) { e.wind = 0; continue; }
+    const face = Math.atan2(tgt.x - e.x, tgt.z - e.z);
+    // boss: uderzenie obszarowe z ostrzeżeniem
+    if (e.boss) {
+      e.slamT -= dt;
+      if (e.channel > 0) { e.channel -= dt; e.face = face; continue; }
+      if (e.slamT <= 0 && td < 7) {
+        e.slamT = 6.5 - Math.min(2, G.rank * 0.3); e.channel = 1.1;
+        const bx = e.x, bz = e.z, R = 4.5 * Math.min(1.4, e.sc / 1.6), dmg = e.dmg * 1.6;
+        fx({ type: 'tele', x: bx, z: bz, rad: R, life: 1.1, onEnd: () => {
+          if (!G || G.state !== 'play') return;
+          fx({ type: 'ring', x: bx, z: bz, rad: R, life: 0.4, color: '255,80,60', w: 8 });
+          if (Math.hypot(G.player.x - bx, G.player.z - bz) < R) hurtPlayer(dmg);
+          for (const s of G.shadows) if (!s.down && Math.hypot(s.x - bx, s.z - bz) < R) hurtShadow(s, dmg);
+        } });
+        continue;
+      }
+    }
+    const reach = e.r + (tgt.r || 0.45) + 0.6;
+    if (e.wind > 0) {
+      e.wind -= dt; e.face = face;
+      if (e.wind <= 0) {
+        e.atkAnim = 0.3;
+        if (Math.hypot(tgt.x - e.x, tgt.z - e.z) < reach + 0.5) { if (tgt === p) hurtPlayer(e.dmg); else hurtShadow(tgt, e.dmg); }
+      }
+      continue;
+    }
+    const seeT = tgt === p ? e.seeP : true;
+    if (e.ranged && seeT && td < 11 && td > 2.2) {
+      e.face = face;
+      if (td < 5) { moveEnt(e, -Math.sin(face) * e.spd * 0.6 * dt, -Math.cos(face) * e.spd * 0.6 * dt); e.moving = true; }
+      if (e.atkT <= 0) {
+        e.atkT = e.atkCd; e.atkAnim = 0.3;
+        const sx = Math.sin(face), sz = Math.cos(face);
+        addProj(e.x + sx * 0.7, e.z + sz * 0.7, sx * 11, sz * 11, 'e', e.dmg, RANKS[G.rank].th.eyes);
+      }
+      continue;
+    }
+    if (td < reach) {
+      e.face = face;
+      if (e.atkT <= 0) { e.atkT = e.atkCd; e.wind = e.boss ? 0.45 : 0.35; }
+      continue;
+    }
+    // ruch: prosto, gdy widzi cel, inaczej po polu BFS (obchodzi ściany)
+    let dir = null;
+    if (seeT && td < 9) dir = { x: (tgt.x - e.x) / td, z: (tgt.z - e.z) / td };
+    else if (tgt === p) dir = fieldDir(G.fieldP, e.x, e.z);
+    if (!dir) continue;
+    const sp = e.spd * (e.guard && !e.aggro ? 0 : 1);
+    moveEnt(e, dir.x * sp * dt, dir.z * sp * dt);
+    e.face = e.face + angDiff(Math.atan2(dir.x, dir.z), e.face) * Math.min(1, dt * 12);
+    e.moving = true;
+  }
+}
+
+function updateShadows(dt) {
+  const p = G.player;
+  for (const s of G.shadows) {
+    if (s.down) continue;
+    if (s.atkT > 0) s.atkT -= dt;
+    s.moving = false;
+    const dP = Math.hypot(p.x - s.x, p.z - s.z);
+    const pathP = fieldAt(G.fieldP, s.x, s.z);
+    const leash = pathP > 16 || dP > 30;
+    let tgt = null;
+    s.think -= dt;
+    if (s.think <= 0 || (s.tgt && s.tgt.dead)) {
+      s.think = 0.25;
+      const range = S.shadowMode === 'attack' ? 14 : 3.5;
+      s.tgt = leash ? null : nearestEnemy(s.x, s.z, range, true);
+    }
+    tgt = s.tgt && !s.tgt.dead ? s.tgt : null;
+    if (tgt) {
+      const d = Math.hypot(tgt.x - s.x, tgt.z - s.z);
+      const reach = s.r + tgt.r + 0.6;
+      s.face = Math.atan2(tgt.x - s.x, tgt.z - s.z);
+      if (s.wind > 0) {
+        s.wind -= dt;
+        if (s.wind <= 0) { s.atkAnim = 0.3; if (d < reach + 0.5) dealDamage(s, tgt, s.dmg, { kb: 1.5 }); }
+        continue;
+      }
+      if (d < reach) { if (s.atkT <= 0) { s.atkT = s.atkCd; s.wind = 0.25; } continue; }
+      moveEnt(s, (tgt.x - s.x) / d * s.spd * dt, (tgt.z - s.z) / d * s.spd * dt);
+      s.moving = true;
+      continue;
+    }
+    // tryb ataku bez widocznego celu: idź za polem odległości od wrogów
+    if (S.shadowMode === 'attack' && !leash && G.fieldE) {
+      const de = fieldAt(G.fieldE, s.x, s.z);
+      if (de > 0 && de <= 10) {
+        const dir = fieldDir(G.fieldE, s.x, s.z);
+        if (dir) { moveEnt(s, dir.x * s.spd * dt, dir.z * s.spd * dt); s.face = Math.atan2(dir.x, dir.z); s.moving = true; continue; }
+      }
+    }
+    // trzymaj się przy graczu
+    if (dP > 3.2) {
+      let dir = null;
+      if (dP < 9 && los(s.x, s.z, p.x, p.z)) dir = { x: (p.x - s.x) / dP, z: (p.z - s.z) / dP };
+      else dir = fieldDir(G.fieldP, s.x, s.z);
+      if (!dir && dP > 0) dir = { x: (p.x - s.x) / dP, z: (p.z - s.z) / dP };
+      const sp = s.spd * (dP > 8 ? 1.3 : 1);
+      moveEnt(s, dir.x * sp * dt, dir.z * sp * dt);
+      s.face = Math.atan2(dir.x, dir.z); s.moving = true;
+    }
+  }
+}
+// rozpychanie jednostek, żeby się nie nakładały
+function separate() {
+  const all = [G.player];
+  for (const s of G.shadows) if (!s.down) all.push(s);
+  for (const e of G.ents) all.push(e);
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+    const a = all[i], b = all[j];
+    const dx = b.x - a.x, dz = b.z - a.z, rr = a.r + b.r, d2 = dx * dx + dz * dz;
+    if (d2 >= rr * rr || d2 < 1e-8) continue;
+    const d = Math.sqrt(d2), push = (rr - d) / 2;
+    const wa = a === G.player ? 0.3 : 1, wb = b === G.player ? 0.3 : 1;
+    a.x -= dx / d * push * wa; a.z -= dz / d * push * wa;
+    b.x += dx / d * push * wb; b.z += dz / d * push * wb;
+  }
+  for (const u of all) collide(u);
+}
+function updateProjs(dt) {
+  for (let i = G.projs.length - 1; i >= 0; i--) {
+    const pr = G.projs[i];
+    pr.life -= dt;
+    let dead = pr.life <= 0;
+    const n = 4;
+    for (let k = 0; k < n && !dead; k++) {
+      pr.x += pr.vx * dt / n; pr.z += pr.vz * dt / n;
+      if (solidAt(pr.x, pr.z)) { dead = true; fx({ type: 'ring', x: pr.x, z: pr.z, rad: 0.6, life: 0.25, color: pr.team === 'p' ? '120,200,255' : '255,160,80' }); break; }
+      if (pr.team === 'p') {
+        for (const e of G.ents) if (Math.hypot(e.x - pr.x, e.z - pr.z) < e.r + pr.r) { dealDamage(G.player, e, pr.dmg, { kb: 1.5 }); dead = true; break; }
+      } else if (G.state === 'play') {
+        const p = G.player;
+        if (Math.hypot(p.x - pr.x, p.z - pr.z) < p.r + pr.r) { hurtPlayer(pr.dmg); dead = true; break; }
+        for (const s of G.shadows) if (!s.down && Math.hypot(s.x - pr.x, s.z - pr.z) < s.r + pr.r) { hurtShadow(s, pr.dmg); dead = true; break; }
+      }
+    }
+    pr.mesh.position.set(pr.x, 1.2, pr.z);
+    if (dead) { level.remove(pr.mesh); G.projs.splice(i, 1); }
+  }
+}
+function updateWorld(dt) {
+  const p = G.player;
+  const now = G.time;
+  // drzwi i ukryte przejścia
+  for (const d of G.doors) {
+    if (d.open) {
+      if (d.t < 1) { d.t = Math.min(1, d.t + dt * 1.6); d.mesh.position.y = -WALL_H * d.t * d.t; if (d.t >= 1) d.mesh.visible = false; }
+      continue;
+    }
+    const dist = Math.hypot(d.x - p.x, d.z - p.z);
+    if (d.kind === 'door' && dist < 3.4) openDoor(d);
+    if (d.kind === 'secret') {
+      const detect = 3.5 + C.st.per * 0.06;
+      if (!d.found && dist < detect) { d.found = true; log('Percepcja: wyczuwasz ukryte przejście w ścianie…', '#9fd4ff'); floatText(d.x, d.z, 2.8, '?', '#9fd4ff', 26); }
+      if (d.found) {
+        d.rune.material.opacity = 0.25 + 0.2 * Math.sin(performance.now() / 200);
+        if (dist < 2.9) openDoor(d);
+      }
+    }
+  }
+  // pułapki z kolcami
+  for (const t of G.traps) {
+    const ph = (now + t.off) % t.period, cyc = Math.floor((now + t.off) / t.period);
+    const up = ph > t.period - 0.9, warn = !up && ph > t.period - 1.5;
+    t.sp.position.y += ((up ? 0.2 : -0.45) - t.sp.position.y) * Math.min(1, dt * (up ? 30 : 6));
+    t.plate.material.emissive.setHex(warn ? (Math.floor(performance.now() / 120) % 2 ? 0x601010 : 0x200404) : up ? 0x400808 : 0);
+    if (!up || G.state !== 'play') continue;
+    if (Math.abs(p.x - t.x) < 1.05 && Math.abs(p.z - t.z) < 1.05 && t.hitCycle !== cyc) {
+      t.hitCycle = cyc; S.cnt.traps++;
+      hurtPlayer(C.maxHp * 0.07 + 4 * G.mult, { trap: true });
+      log('Pułapka z kolcami!', '#ff9a7a');
+    }
+    for (const e of G.ents.slice()) if (e.trapCycle !== cyc && Math.abs(e.x - t.x) < 1.05 && Math.abs(e.z - t.z) < 1.05) { e.trapCycle = cyc; dealDamage(null, e, e.maxHp * 0.08); }
+  }
+  // skrzynie (ukryte skarby w celach)
+  for (const c of G.chests) {
+    if (c.open) { c.lid.rotation.x += (-1.9 - c.lid.rotation.x) * Math.min(1, dt * 6); c.shine.material = glow(c.secret ? 0xc080ff : 0xffd060, 0.12); continue; }
+    if (G.state === 'play' && Math.hypot(c.x - p.x, c.z - p.z) < 1.7) {
+      c.open = true; S.cnt.chests++;
+      const g = Math.round(rand(20, 40) * G.mult * (c.secret ? 2.5 : 1));
+      S.gold += g; G.goldGot += g;
+      floatText(c.x, c.z, 1.5, '+' + fmt(g) + ' zł', '#ffcf4a', 18);
+      log(`${c.secret ? 'Ukryty skarb' : 'Skrzynia'}: ${fmt(g)} zł.`, '#ffcf4a');
+      if (c.secret || Math.random() < 0.6) gainItem(rollItem(G.rank, c.secret ? 2.2 : 1));
+      save();
+    }
+  }
+  // ciała
+  for (let i = G.corpses.length - 1; i >= 0; i--) {
+    const c = G.corpses[i];
+    c.t -= dt;
+    if (c.t <= 0) removeCorpse(c);
+  }
+  // portal
+  if (G.portal.active) {
+    G.portal.ring.rotation.z += dt * 1.5;
+    G.portal.disc.material.opacity = 0.45 + 0.2 * Math.sin(performance.now() / 250);
+    if (G.state === 'play' && Math.hypot(G.portal.x - p.x, G.portal.z - p.z) < 1.5) win();
+  }
+  // pochodnie: 6 świateł przypisanych do najbliższych pochodni
+  G.torchT -= dt;
+  if (G.torchT <= 0) {
+    G.torchT = 0.4;
+    G.torchNear = G.torches.slice().sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)).slice(0, torchLights.length);
+  }
+  const tn = performance.now() / 1000;
+  (G.torchNear || []).forEach((t, i) => {
+    const l = torchLights[i];
+    l.position.set(t.x, 2.1, t.z);
+    l.intensity = 1.05 + Math.sin(tn * 9 + t.ph) * 0.14 + Math.sin(tn * 23 + t.ph * 3) * 0.08;
+  });
+  for (const t of G.torches) { const f = 1 + Math.sin(tn * 12 + t.ph) * 0.1; t.fl.scale.set(0.28 * f, 0.42 * f, 0.28 * f); }
+  playerLight.position.set(p.x, 3.2, p.z);
+}
+function updateCamera(dt) {
+  const p = G.player;
+  const aspect = window.innerWidth / window.innerHeight;
+  const k = aspect < 0.8 ? 1.45 : aspect < 1.2 ? 1.2 : 1;
+  const tx = p.x, ty = 16.5 * k, tz = p.z + 9 * k;
+  const f = Math.min(1, dt * 6);
+  camera.position.x += (tx - camera.position.x) * f;
+  camera.position.y += (ty - camera.position.y) * f;
+  camera.position.z += (tz - camera.position.z) * f;
+  camera.lookAt(camera.position.x, 0.6, camera.position.z - 9 * k);
+}
+
+// ================================================================
+//  STEROWANIE: klawiatura, mysz, dotyk
+// ================================================================
+const input = { keys: new Set(), attack: false, shoot: false, mouseL: false, mouseR: false, mx: 0, my: 0, mouseActive: false, mouseT: 0,
+  touch: false, joy: null, held: {} };
+const hud = $('hud');
+let ctx = hud.getContext('2d');
+let VW = window.innerWidth, VH = window.innerHeight, DPR = 1;
+const safe = { t: 0, r: 0, b: 0, l: 0 };
+let mode = 'city';
+
+function moveInput() {
+  const k = input.keys;
+  let x = 0, z = 0;
+  if (k.has('KeyA') || k.has('ArrowLeft')) x -= 1;
+  if (k.has('KeyD') || k.has('ArrowRight')) x += 1;
+  if (k.has('KeyW') || k.has('ArrowUp')) z -= 1;
+  if (k.has('KeyS') || k.has('ArrowDown')) z += 1;
+  if (input.joy) { x += input.joy.dx; z += input.joy.dy; }
+  const l = Math.hypot(x, z);
+  if (l > 1) { x /= l; z /= l; }
+  if (l < 0.12) return { x: 0, z: 0 };
+  return { x, z };
+}
+function syncInput() {
+  const k = input.keys;
+  input.attack = k.has('Space') || k.has('KeyZ') || k.has('Enter') || k.has('NumpadEnter') || input.mouseL || !!input.held.attack;
+  input.shoot = k.has('KeyV') || input.mouseR || !!input.held.shot;
+}
+const raycaster = new (window.THREE ? THREE.Raycaster : Object)();
+const aimPlane = window.THREE ? new THREE.Plane(new THREE.Vector3(0, 1, 0), -1) : null;
+function screenToGround(mx, my) {
+  const v = new THREE.Vector2((mx / VW) * 2 - 1, -(my / VH) * 2 + 1);
+  raycaster.setFromCamera(v, camera);
+  const out = new THREE.Vector3();
+  return raycaster.ray.intersectPlane(aimPlane, out);
+}
+function toggleMode() {
+  S.shadowMode = S.shadowMode === 'attack' ? 'follow' : 'attack';
+  if (G) log(S.shadowMode === 'attack' ? 'Cienie: ATAKUJĄ wrogów.' : 'Cienie: trzymają się przy tobie.', '#7cc4ff');
+  save();
+}
+function flee() {
+  if (!G) return;
+  const msg = G.state === 'play' ? 'Wycofałeś się z Bramy do miasta.' : '';
+  returnToCity();
+  if (msg) toast(msg, 2500);
+}
+const SKILL_KEYS = { KeyQ: 'dash', KeyE: 'cut', KeyR: 'stealth', KeyF: 'blood', KeyT: 'tk', KeyH: 'heal' };
+window.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const c = e.code;
+  if (!$('dialog').hidden) {
+    if (c === 'Enter' || c === 'Space' || c === 'Escape' || c === 'NumpadEnter') { e.preventDefault(); closeDialog(); }
+    return;
+  }
+  if (mode !== 'dungeon' || !G) return;
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Tab'].includes(c)) e.preventDefault();
+  if (G.state !== 'play') {
+    if (G.endT > 0.8 && (c === 'Enter' || c === 'Space' || c === 'Escape' || c === 'NumpadEnter')) returnToCity();
+    return;
+  }
+  input.keys.add(c);
+  input.touch = false;
+  if (e.repeat) return;
+  if (SKILL_KEYS[c]) useSkill(SKILL_KEYS[c]);
+  else if (c === 'KeyX') tryRaise();
+  else if (c === 'KeyC') toggleMode();
+  else if (c === 'Escape') flee();
+});
+window.addEventListener('keyup', (e) => { input.keys.delete(e.code); });
+window.addEventListener('blur', () => { input.keys.clear(); input.mouseL = input.mouseR = false; input.held = {}; input.joy = null; });
+hud.addEventListener('contextmenu', (e) => e.preventDefault());
+hud.addEventListener('pointerdown', (e) => {
+  if (mode !== 'dungeon' || !G) return;
+  e.preventDefault();
+  const isTouch = e.pointerType === 'touch' || e.pointerType === 'pen';
+  if (isTouch) input.touch = true;
+  if (G.state !== 'play') { if (G.endT > 0.8) returnToCity(); return; }
+  const b = hitButton(e.clientX, e.clientY);
+  if (b) {
+    if (b.hold) input.held[b.id] = e.pointerId;
+    else pressButton(b.id);
+    return;
+  }
+  if (isTouch) {
+    if (e.clientX < VW * 0.55 && !input.joy) input.joy = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
+    return;
+  }
+  input.mx = e.clientX; input.my = e.clientY; input.mouseActive = true; input.mouseT = performance.now();
+  if (e.button === 0) input.mouseL = true;
+  if (e.button === 2) input.mouseR = true;
+  try { hud.setPointerCapture(e.pointerId); } catch (err) { /* bez przechwycenia */ }
+});
+hud.addEventListener('pointermove', (e) => {
+  if (input.joy && e.pointerId === input.joy.id) {
+    const dx = e.clientX - input.joy.ox, dy = e.clientY - input.joy.oy, l = Math.hypot(dx, dy), R = 55;
+    const k = l > R ? R / l : 1;
+    input.joy.x = input.joy.ox + dx * k; input.joy.y = input.joy.oy + dy * k;
+    input.joy.dx = (dx * k) / R; input.joy.dy = (dy * k) / R;
+    return;
+  }
+  if (e.pointerType === 'mouse') {
+    if (Math.abs(e.clientX - input.mx) + Math.abs(e.clientY - input.my) > 2) { input.mouseActive = true; input.mouseT = performance.now(); input.touch = false; }
+    input.mx = e.clientX; input.my = e.clientY;
+  }
+});
+function pointerEnd(e) {
+  if (input.joy && e.pointerId === input.joy.id) input.joy = null;
+  for (const k in input.held) if (input.held[k] === e.pointerId) delete input.held[k];
+  if (e.pointerType === 'mouse') { if (e.button === 0 || e.type !== 'pointerup') input.mouseL = false; if (e.button === 2 || e.type !== 'pointerup') input.mouseR = false; }
+}
+hud.addEventListener('pointerup', pointerEnd);
+hud.addEventListener('pointercancel', pointerEnd);
+
+// ---------- przyciski HUD (pasek umiejętności / przyciski dotykowe) ----------
+const BTN_DEFS = [
+  { id: 'attack', k: 'LPM', n: 'Atak', hold: true },
+  { id: 'shot', k: 'V', n: 'Strzał', hold: true, mp: 5 },
+  { id: 'dash', k: 'Q', n: 'Zryw' }, { id: 'cut', k: 'E', n: 'Cięcie' }, { id: 'stealth', k: 'R', n: 'Ukrycie' },
+  { id: 'blood', k: 'F', n: 'Krew' }, { id: 'tk', k: 'T', n: 'Władca' },
+  { id: 'heal', k: 'H', n: 'Leczenie', mp: 25, cd: 10 }, { id: 'raise', k: 'X', n: 'Powstań', mp: 15 }, { id: 'mode', k: 'C', n: 'Cienie' },
+];
+let buttons = [];
+function layoutButtons() {
+  buttons = [];
+  const menu = { id: 'flee', k: 'Esc', n: 'Miasto', x: VW - safe.r - 44, y: safe.t + 30, r: 22, small: true };
+  buttons.push(menu);
+  if (input.touch) {
+    const ax = VW - safe.r - 78, ay = VH - safe.b - 86;
+    const scale = clamp(Math.min(VW / 420 + 0.15, VH / 540), 0.62, 1);
+    buttons.push(Object.assign({}, BTN_DEFS[0], { x: ax, y: ay, r: 44 * scale }));
+    const inner = ['shot', 'dash', 'cut', 'stealth'], outer = ['blood', 'tk', 'heal', 'raise', 'mode'];
+    inner.forEach((id, i) => { const a = Math.PI + (i / (inner.length - 1)) * (Math.PI / 2); buttons.push(Object.assign({}, BTN_DEFS.find((b) => b.id === id), { x: ax + Math.cos(a) * 98 * scale, y: ay + Math.sin(a) * 98 * scale, r: 26 * scale })); });
+    outer.forEach((id, i) => { const a = Math.PI + (i / (outer.length - 1)) * (Math.PI / 2); buttons.push(Object.assign({}, BTN_DEFS.find((b) => b.id === id), { x: ax + Math.cos(a) * 160 * scale, y: ay + Math.sin(a) * 160 * scale, r: 24 * scale })); });
+  } else {
+    const n = BTN_DEFS.length, size = Math.min(54, (VW - 40) / n - 6), gap = 6;
+    const total = n * size + (n - 1) * gap;
+    let x = (VW - total) / 2 + size / 2;
+    const y = VH - safe.b - size / 2 - 12;
+    for (const d of BTN_DEFS) { buttons.push(Object.assign({}, d, { x, y, r: size / 2, box: true })); x += size + gap; }
+  }
+}
+function hitButton(x, y) {
+  for (const b of buttons) {
+    const pad = input.touch ? 8 : 0;
+    if (b.box ? Math.abs(x - b.x) <= b.r && Math.abs(y - b.y) <= b.r : Math.hypot(x - b.x, y - b.y) <= b.r + pad) return b;
+  }
+  return null;
+}
+function pressButton(id) {
+  if (id === 'flee') return flee();
+  if (id === 'raise') return tryRaise();
+  if (id === 'mode') return toggleMode();
+  if (id === 'attack') { if (G.player.atkT <= 0) meleeAttack(); return; }
+  if (id === 'shot') { if (G.player.shotT <= 0) shoot(); return; }
+  useSkill(id);
+}
+
+// ================================================================
+//  HUD – osobny canvas 2D nałożony na widok 3D
+// ================================================================
+const pv = window.THREE ? new THREE.Vector3() : null;
+function proj(x, y, z) {
+  pv.set(x, y, z).project(camera);
+  return { x: (pv.x + 1) / 2 * VW, y: (1 - pv.y) / 2 * VH, ok: pv.z < 1 };
+}
+let vignette = null;
+function resize() {
+  VW = window.innerWidth; VH = window.innerHeight;
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  hud.width = Math.round(VW * DPR); hud.height = Math.round(VH * DPR);
+  if (renderer) { renderer.setPixelRatio(DPR); renderer.setSize(VW, VH, false); camera.aspect = VW / VH; camera.updateProjectionMatrix(); }
+  const probe = $('safe-probe');
+  if (probe) { const cs = getComputedStyle(probe); safe.t = parseFloat(cs.paddingTop) || 0; safe.r = parseFloat(cs.paddingRight) || 0; safe.b = parseFloat(cs.paddingBottom) || 0; safe.l = parseFloat(cs.paddingLeft) || 0; }
+  vignette = document.createElement('canvas');
+  vignette.width = 256; vignette.height = 256;
+  const v = vignette.getContext('2d');
+  const gr = v.createRadialGradient(128, 128, 60, 128, 128, 182);
+  gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.65, 'rgba(0,0,0,0.25)'); gr.addColorStop(1, 'rgba(0,0,0,0.85)');
+  v.fillStyle = gr; v.fillRect(0, 0, 256, 256);
+}
+function bar(x, y, w, h, frac, col, bg) {
+  ctx.fillStyle = bg || 'rgba(10,14,26,.85)'; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = col; ctx.fillRect(x, y, Math.max(0, Math.min(1, frac)) * w, h);
+  ctx.strokeStyle = 'rgba(140,190,255,.45)'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+}
+function text(t, x, y, size, col, align, weight) {
+  ctx.font = `${weight || 600} ${size}px "Segoe UI",system-ui,sans-serif`;
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = Math.max(2, size / 5); ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText(t, x, y);
+  ctx.fillStyle = col; ctx.fillText(t, x, y);
+}
+function groundCircle(x, z, r, y) {
+  ctx.beginPath();
+  for (let i = 0; i <= 40; i++) {
+    const a = (i / 40) * Math.PI * 2, q = proj(x + Math.cos(a) * r, y || 0.1, z + Math.sin(a) * r);
+    if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y);
+  }
+}
+function drawHUD() {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, VW, VH);
+  if (!G) return;
+  const p = G.player;
+  layoutButtons();
+  // efekty na ziemi i w powietrzu (rzutowanie punktów 3D na ekran)
+  for (const f of G.fx) {
+    const k = f.t / f.life, a = 1 - k;
+    if (f.type === 'arc') {
+      ctx.beginPath();
+      for (let i = 0; i <= 16; i++) {
+        const an = f.ang - 1.15 + (i / 16) * 2.3, q = proj(f.x + Math.sin(an) * f.rad, 1.0, f.z + Math.cos(an) * f.rad);
+        if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y);
+      }
+      ctx.strokeStyle = `rgba(${f.color},${a})`; ctx.lineWidth = 7 * a + 1; ctx.lineCap = 'round'; ctx.stroke();
+      ctx.strokeStyle = `rgba(255,255,255,${a * 0.8})`; ctx.lineWidth = 2; ctx.stroke();
+    } else if (f.type === 'ring') {
+      groundCircle(f.x, f.z, f.rad * (0.5 + 0.5 * k));
+      ctx.strokeStyle = `rgba(${f.color},${a})`; ctx.lineWidth = (f.w || 4) * a + 1; ctx.stroke();
+    } else if (f.type === 'line') {
+      const q1 = proj(f.x, 1, f.z), q2 = proj(f.x2, 1, f.z2);
+      ctx.beginPath(); ctx.moveTo(q1.x, q1.y); ctx.lineTo(q2.x, q2.y);
+      ctx.strokeStyle = `rgba(${f.color},${a * 0.8})`; ctx.lineWidth = 10 * a; ctx.lineCap = 'round'; ctx.stroke();
+    } else if (f.type === 'tele') {
+      groundCircle(f.x, f.z, f.rad);
+      ctx.fillStyle = 'rgba(255,40,30,.12)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,70,50,.9)'; ctx.lineWidth = 2; ctx.stroke();
+      groundCircle(f.x, f.z, f.rad * k);
+      ctx.fillStyle = 'rgba(255,60,40,.28)'; ctx.fill();
+    }
+  }
+  // krąg Ukrycia / Krwiożerczości pod graczem
+  if (p.stealth > 0 || p.blood > 0) {
+    groundCircle(p.x, p.z, 1.1);
+    ctx.strokeStyle = p.blood > 0 ? 'rgba(255,60,60,.7)' : 'rgba(170,130,255,.7)'; ctx.lineWidth = 3; ctx.stroke();
+  }
+  // mała żółta strzałka kierunku do najbliższego wroga – obok postaci, nie na niej
+  drawArrow();
+  // paski zdrowia wrogów (zasięg zależy od Percepcji) i cieni (niebieskie)
+  for (const e of G.ents) {
+    const d = Math.hypot(e.x - p.x, e.z - p.z);
+    if (!e.boss && d > C.barRange) continue;
+    const q = proj(e.x, (e.quad ? 1.7 : 2.6) * e.sc + 0.2, e.z);
+    if (!q.ok) continue;
+    const w = e.boss ? 80 : 44;
+    bar(q.x - w / 2, q.y - 4, w, e.boss ? 7 : 5, e.hp / e.maxHp, e.boss ? '#ff3a3a' : '#e04848');
+    if (e.boss || d < C.barRange * 0.6) text(e.name, q.x, q.y - 12, e.boss ? 13 : 11, e.boss ? '#ffb0a0' : '#f0d8d0', 'center');
+  }
+  for (const s of G.shadows) {
+    if (s.down) continue;
+    const q = proj(s.x, (s.data.quad ? 1.9 : 2.85) * (s.r / 0.42) + 0.1, s.z);
+    if (!q.ok) continue;
+    bar(q.x - 22, q.y - 3, 44, 5, s.hp / s.maxHp, '#3d8bff', 'rgba(6,14,36,.9)');
+    text(`${s.name} ${s.data.lvl}`, q.x, q.y - 11, 11, '#8ec8ff', 'center');
+  }
+  // podpowiedź wskrzeszenia
+  const corpse = nearestCorpse(2.8);
+  if (corpse && G.state === 'play') {
+    const q = proj(corpse.x, 1.2, corpse.z);
+    text(input.touch ? 'Powstań – przycisk X (15 MP)' : '[X] Powstań (15 MP)', q.x, q.y, 14, '#7cc4ff', 'center', 700);
+  }
+  // pływające liczby
+  for (const t of G.texts) {
+    const q = proj(t.x, t.y, t.z);
+    if (!q.ok) continue;
+    ctx.globalAlpha = 1 - Math.max(0, (t.t / t.life - 0.6) / 0.4);
+    text(t.txt, q.x, q.y, t.size, t.color, 'center', 800);
+    ctx.globalAlpha = 1;
+  }
+  // winieta
+  ctx.drawImage(vignette, 0, 0, VW, VH);
+  if (p.hurtT > 0) { ctx.fillStyle = `rgba(180,0,0,${p.hurtT * 0.6})`; ctx.fillRect(0, 0, VW, VH); }
+  drawPanels();
+  drawButtons();
+  if (G.msg && G.state === 'play') {
+    const a = Math.min(1, G.msg.t / 0.4);
+    ctx.globalAlpha = a;
+    text(G.msg.txt, VW / 2, VH * 0.2, Math.min(40, VW / 14), G.msg.color, 'center', 800);
+    if (G.msg.sub) text(G.msg.sub, VW / 2, VH * 0.2 + 34, 15, '#cfe6ff', 'center');
+    ctx.globalAlpha = 1;
+  }
+  if (G.state !== 'play') drawEnd();
+}
+function drawArrow() {
+  const p = G.player;
+  let tx = null, tz = null, f = G.fieldE;
+  const e = nearestEnemy(p.x, p.z, 1e9, false);
+  if (e) { tx = e.x; tz = e.z; }
+  else if (G.portal.active) { tx = G.portal.x; tz = G.portal.z; f = G.fieldPortal; }
+  if (tx === null) return;
+  const d = Math.hypot(tx - p.x, tz - p.z);
+  if (d < 6) return;
+  let dir = f ? fieldDir(f, p.x, p.z) : null;
+  if (!dir || (d < 12 && los(p.x, p.z, tx, tz))) dir = { x: (tx - p.x) / d, z: (tz - p.z) / d };
+  const R = 1.7;
+  const tip = proj(p.x + dir.x * (R + 0.55), 0.15, p.z + dir.z * (R + 0.55));
+  const base = proj(p.x + dir.x * R, 0.15, p.z + dir.z * R);
+  const ang = Math.atan2(tip.y - base.y, tip.x - base.x);
+  const s = 9;
+  ctx.save();
+  ctx.translate(tip.x, tip.y); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-s * 1.4, -s * 0.75); ctx.lineTo(-s * 1.0, 0); ctx.lineTo(-s * 1.4, s * 0.75); ctx.closePath();
+  ctx.fillStyle = `rgba(255,214,60,${0.75 + 0.25 * Math.sin(performance.now() / 180)})`; ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.restore();
+}
+function drawPanels() {
+  const p = G.player, R = RANKS[G.rank];
+  const x = safe.l + 14, y = safe.t + 12;
+  const bw = Math.min(240, VW * 0.42);
+  text(`Sung Jin-Woo · poz. ${S.lvl}`, x, y + 8, 14, '#eaf4ff', 'left', 700);
+  bar(x, y + 20, bw, 15, p.hp / C.maxHp, '#d83a3a');
+  text(`${fmt(p.hp)} / ${fmt(C.maxHp)}`, x + bw / 2, y + 28, 11, '#fff', 'center', 700);
+  bar(x, y + 38, bw, 12, p.mp / C.maxMp, '#2f7dff');
+  text(`${fmt(p.mp)} / ${fmt(C.maxMp)}`, x + bw / 2, y + 44.5, 10, '#fff', 'center', 700);
+  bar(x, y + 53, bw, 5, S.exp / expNeed(S.lvl), '#ffcf4a');
+  let ly = y + 72;
+  const status = [];
+  if (p.stealth > 0) status.push(`Ukrycie ${p.stealth.toFixed(1)} s`);
+  if (p.blood > 0) status.push(`Krwiożerczość ${p.blood.toFixed(1)} s`);
+  if (status.length) { text(status.join(' · '), x, ly, 12, '#d0b8ff'); ly += 16; }
+  // fala, liczba wrogów, czas
+  const narrow = VW < 640;
+  const wx = narrow ? x : VW / 2, wy = narrow ? ly + 4 : safe.t + 18, al = narrow ? 'left' : 'center';
+  text(`Brama ${R.id} · ${R.name}${G.ng ? ' · NG+' + G.ng : ''}`, wx, wy, narrow ? 12 : 14, R.col, al, 700);
+  const wtxt = G.wave <= 3 ? `Fala ${G.wave}/3 · wrogowie: ${G.ents.length}` : G.bossDead ? (G.portal.active ? 'Boss pokonany – wejdź do portalu' : '') : `BOSS · wrogowie: ${G.ents.length}`;
+  text(`${wtxt} · ${fmtTime(G.time)}`, wx, wy + 18, narrow ? 12 : 13, '#ffe08a', al);
+  if (narrow) ly = wy + 34;
+  // cienie
+  const sx = VW - safe.r - 14;
+  let sy = safe.t + 64;
+  if (G.shadows.length) {
+    text(`Cienie: ${S.shadowMode === 'attack' ? 'ATAK' : 'PRZY MNIE'} (C)`, sx, sy, 12, '#8ec8ff', 'right', 700); sy += 16;
+    for (const s of G.shadows) {
+      text(`${s.name} ${s.data.lvl}`, sx - 66, sy, 11, s.down ? '#56607a' : '#8ec8ff', 'right');
+      bar(sx - 60, sy - 3, 60, 6, s.down ? 0 : s.hp / s.maxHp, '#3d8bff', 'rgba(6,14,36,.9)');
+      sy += 14;
+    }
+  }
+  // dziennik zdarzeń
+  const logY = input.touch ? ly + 8 : VH - safe.b - 92;
+  ctx.save();
+  G.logs.forEach((l, i) => {
+    if (l.t <= 0) return;
+    ctx.globalAlpha = Math.min(1, l.t / 1.5);
+    text(l.txt, x, input.touch ? logY + i * 15 : logY - i * 16, input.touch ? 11 : 13, l.color, 'left', 600);
+  });
+  ctx.restore();
+}
+function btnState(b) {
+  const p = G.player;
+  const sk = SKILLS.find((s) => s.id === b.id);
+  let cd = 0, max = 1, locked = false, cost = b.mp || 0;
+  if (sk) { locked = S.lvl < sk.lvl; cd = p.cds[sk.id] || 0; max = sk.cd; cost = sk.mp; }
+  if (b.id === 'heal') { cd = p.cds.heal || 0; max = 10; }
+  if (b.id === 'attack') { cd = Math.max(0, p.atkT); max = C.atkCd; }
+  const noMp = cost > p.mp;
+  return { sk, cd: Math.max(0, cd), max, locked, cost, noMp };
+}
+function drawButtons() {
+  for (const b of buttons) {
+    if (b.id === 'flee') {
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(10,20,40,.75)'; ctx.fill(); ctx.strokeStyle = 'rgba(120,180,255,.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+      text('Miasto', b.x, b.y - 2, 10, '#cfe6ff', 'center', 700);
+      text('Esc', b.x, b.y + 9, 8, '#8fa3c4', 'center');
+      continue;
+    }
+    const st = btnState(b);
+    const active = (b.id === 'raise' && nearestCorpse(2.8)) || (b.id === 'mode');
+    ctx.beginPath();
+    if (b.box) { ctx.rect(b.x - b.r, b.y - b.r, b.r * 2, b.r * 2); } else ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fillStyle = st.locked ? 'rgba(10,12,20,.7)' : input.held[b.id] !== undefined ? 'rgba(40,100,200,.85)' : 'rgba(12,26,52,.78)';
+    ctx.fill();
+    ctx.strokeStyle = st.locked ? 'rgba(80,90,110,.6)' : active && b.id === 'raise' ? '#7cc4ff' : 'rgba(110,180,255,.75)';
+    ctx.lineWidth = active && b.id === 'raise' ? 3 : 1.5; ctx.stroke();
+    if (st.cd > 0 && !st.locked) {
+      ctx.save(); ctx.clip();
+      ctx.beginPath(); ctx.moveTo(b.x, b.y);
+      ctx.arc(b.x, b.y, b.r * 1.5, -Math.PI / 2, -Math.PI / 2 + (st.cd / st.max) * Math.PI * 2);
+      ctx.closePath(); ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fill(); ctx.restore();
+    }
+    const small = b.r < 22;
+    const label = b.n;
+    if (b.id === 'mode') st.cost = 0;
+    const sub = b.id === 'mode' ? (S.shadowMode === 'attack' ? 'atak' : 'przy mnie') : '';
+    if (b.box) {
+      text(b.k, b.x - b.r + 5, b.y - b.r + 9, 11, st.locked ? '#56607a' : '#ffe08a', 'left', 800);
+      text(label, b.x, b.y + 3, small ? 9 : 10.5, st.locked ? '#56607a' : '#eaf4ff', 'center', 700);
+      if (st.locked) text('poz. ' + st.sk.lvl, b.x, b.y + b.r - 8, 9, '#8fa3c4', 'center');
+      else if (st.cost) text(st.cost + ' MP', b.x, b.y + b.r - 8, 9, st.noMp ? '#ff7a7a' : '#7cb8ff', 'center');
+      else if (sub) text(sub, b.x, b.y + b.r - 8, 9, '#8ec8ff', 'center');
+    } else {
+      text(b.id === 'attack' ? 'ATAK' : label, b.x, b.y - (st.cost || st.locked || sub ? 4 : 0), b.id === 'attack' ? 15 : 10, st.locked ? '#56607a' : '#eaf4ff', 'center', 800);
+      if (st.locked) text('poz. ' + st.sk.lvl, b.x, b.y + 9, 9, '#8fa3c4', 'center');
+      else if (st.cost) text(st.cost + ' MP', b.x, b.y + 9, 9, st.noMp ? '#ff7a7a' : '#7cb8ff', 'center');
+      else if (sub) text(sub, b.x, b.y + 9, 9, '#8ec8ff', 'center');
+    }
+    if (st.cd > 0 && !st.locked && st.max >= 1) text(st.cd.toFixed(st.cd < 3 ? 1 : 0), b.x, b.y - (b.box ? 10 : 16), 12, '#fff', 'center', 800);
+  }
+  // gałka (dotyk)
+  if (input.touch) {
+    const j = input.joy;
+    const ox = j ? j.ox : safe.l + 90, oy = j ? j.oy : VH - safe.b - 100;
+    ctx.beginPath(); ctx.arc(ox, oy, 55, 0, Math.PI * 2);
+    ctx.fillStyle = j ? 'rgba(20,40,80,.35)' : 'rgba(20,40,80,.18)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(120,180,255,.45)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(j ? j.x : ox, j ? j.y : oy, 24, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(120,180,255,.5)'; ctx.fill();
+    if (!j) text('ruch', ox, oy + 72, 11, '#8fa3c4', 'center');
+  }
+}
+function drawEnd() {
+  const a = Math.min(1, G.endT / 0.6);
+  ctx.fillStyle = `rgba(2,4,10,${0.72 * a})`; ctx.fillRect(0, 0, VW, VH);
+  ctx.globalAlpha = a;
+  const cx = VW / 2; let y = VH * 0.24;
+  const win = G.state === 'win';
+  text(win ? 'BRAMA ZAMKNIĘTA' : 'POLEGŁEŚ', cx, y, Math.min(46, VW / 11), win ? '#7cc4ff' : '#ff5a5a', 'center', 800);
+  y += 42;
+  text(win ? `[SYSTEM] Ukończono: ${RANKS[G.rank].name}` : '[SYSTEM] Gracz poległ. Twoje cienie czekają w mieście.', cx, y, 15, '#cfe6ff', 'center');
+  y += 34;
+  const lines = [`Czas: ${fmtTime(G.time)}${win && G.newBest ? '  · NOWY REKORD!' : ''}`, `Pokonani wrogowie: ${G.kills}`, `Zdobyte doświadczenie: ${fmt(G.expGot)}`,
+    `Złoto: +${fmt(G.goldGot)}${G.goldLost ? `  (utracono ${fmt(G.goldLost)})` : ''}`, `Przedmioty: ${G.itemsGot.length}`];
+  if (win && G.rank < 5 && G.first) lines.push(`Odblokowano Bramę rangi ${RANKS[G.rank + 1].id}: ${RANKS[G.rank + 1].name}`);
+  if (win && G.rank === 5) lines.push('Gra ukończona! Wszystkie Bramy dostępne, czeka New Game+.');
+  for (const l of lines) { text(l, cx, y, 15, '#eaf4ff', 'center'); y += 24; }
+  if (G.endT > 0.8) text(input.touch ? 'Stuknij, aby wrócić do miasta' : 'Kliknij lub naciśnij Enter, aby wrócić do miasta', cx, y + 20, 14, '#ffe08a', 'center', 700);
+  ctx.globalAlpha = 1;
+}
+
+// ================================================================
+//  MIASTO (menu)
+// ================================================================
+const TABS = [
+  ['gates', 'Bramy'], ['stats', 'Statystyki'], ['eq', 'Ekwipunek'], ['army', 'Armia cieni'], ['skills', 'Umiejętności'], ['hunters', 'Łowcy'], ['story', 'Fabuła'],
+];
+const STAT_INFO = {
+  str: ['Siła', 'Obrażenia ataku wręcz (+4 za punkt).'],
+  agi: ['Zręczność', 'Szybkość ruchu, tempo ataku i szansa na unik (do 60%).'],
+  vit: ['Wytrzymałość', 'Zdrowie (+20 za punkt) i jego regeneracja.'],
+  int: ['Inteligencja', 'Mana i jej regeneracja, moc strzału, leczenia i telekinezy, szansa wskrzeszenia cienia.'],
+  per: ['Percepcja', 'Szansa na trafienie krytyczne (do 90%), zasięg widoczności pasków zdrowia wrogów, wykrywanie ukrytych przejść.'],
+};
+const confirmState = {};
+function confirmClick(key, btn, label, action) {
+  if (confirmState[key]) { clearTimeout(confirmState[key]); delete confirmState[key]; action(); return; }
+  btn.textContent = label;
+  confirmState[key] = setTimeout(() => { delete confirmState[key]; renderCity(); }, 3500);
+}
+function missionInfo(h) {
+  const m = S.missions[h.id];
+  const target = Math.round(h.base * Math.pow(h.grow, m.tier));
+  const prog = Math.max(0, (S.cnt[h.stat] || 0) - m.from);
+  const reward = Math.round(h.gold * (m.tier + 1) * diffMult(Math.min(5, maxRankCleared()), 0) * 0.5 + h.gold);
+  return { target, prog, reward, done: prog >= target };
+}
+function renderCity() {
+  ensureMissions();
+  const c = calc();
+  $('chips').innerHTML = `<span class="chip">Poziom <b>${S.lvl}</b></span><span class="chip gold">Złoto <b>${fmt(S.gold)}</b></span>` +
+    `<span class="chip">Cienie <b>${S.shadows.length}/6</b></span>${S.ng ? `<span class="chip">NG+ <b>${S.ng}</b></span>` : ''}`;
+  const claim = HUNTERS.some((h) => missionInfo(h).done);
+  $('tabs').innerHTML = TABS.map(([id, n]) => `<button data-tab="${id}" class="${S.tab === id ? 'on' : ''}">${n}${(id === 'stats' && S.pts > 0) || (id === 'hunters' && claim) ? '<span class="dot"></span>' : ''}</button>`).join('');
+  const body = $('tab-body');
+  const t = S.tab;
+  if (t === 'gates') body.innerHTML = gatesHTML();
+  else if (t === 'stats') body.innerHTML = statsHTML(c);
+  else if (t === 'eq') body.innerHTML = eqHTML();
+  else if (t === 'army') body.innerHTML = armyHTML();
+  else if (t === 'skills') body.innerHTML = skillsHTML(c);
+  else if (t === 'hunters') body.innerHTML = huntersHTML();
+  else body.innerHTML = storyHTML();
+}
+function nextGoal() {
+  for (let i = 0; i < 6; i++) if (!S.cleared[i]) return i;
+  return -1;
+}
+function gatesHTML() {
+  const g = nextGoal();
+  let h = `<h2>Bramy</h2><div class="sys">[SYSTEM] ${g >= 0 ? `Zadanie: pokonaj bossa Bramy rangi <b>${RANKS[g].id}</b> – ${RANKS[g].name}. Zalecany poziom: <b>${[1, 5, 10, 16, 23, 30][g] + S.ng * 12}+</b>.` : `Wszystkie Bramy zamknięte${S.ng ? ` w NG+${S.ng}` : ''}. Możesz je powtarzać, bić rekordy czasu albo rozpocząć New Game+.`}${S.pts > 0 ? ` Masz <b>${S.pts}</b> wolnych punktów statystyk.` : ''}</div>`;
+  if (S.completed) {
+    h += `<div class="card" style="margin-top:10px;border-color:#c06bff"><b>New Game+ ${S.ng + 1}</b><span class="muted">Zachowujesz poziom, statystyki, ekwipunek i cienie. Wrogowie są znacznie silniejsi (+3 do mnożnika trudności), łupy lepsze, a fabuła rusza od nowa. Wszystkie Bramy pozostają dostępne.</span><div class="row"><button class="btn" data-act="ngplus">Rozpocznij New Game+ ${S.ng + 1}</button></div></div>`;
+  }
+  h += '<div class="grid" style="margin-top:10px">';
+  RANKS.forEach((R, i) => {
+    const open = unlocked(i);
+    const key = i + (S.ng ? '_ng' + S.ng : '');
+    const best = S.best[key];
+    h += `<div class="card gate ${open ? '' : 'locked'}"><span class="rk" style="color:${R.col}">${R.id}</span>
+      <span class="nm">${R.name}</span>
+      <span class="muted">${R.mobs.map((m) => m.n).join(', ')} · boss: ${R.boss.n}</span>
+      <span class="muted">Moc wrogów ×${diffMult(i, S.ng).toFixed(1)} · ${S.cleared[i] ? 'boss pokonany' : open ? 'dostępna' : 'zablokowana'}${best ? ` · rekord ${fmtTime(best)}` : ''}</span>
+      <div class="row">${open ? `<button class="btn primary" data-gate="${i}">Wejdź do Bramy</button>` : `<span class="muted">Pokonaj bossa Bramy rangi ${RANKS[i - 1].id}</span>`}</div></div>`;
+  });
+  h += '</div>';
+  return h;
+}
+function statsHTML(c) {
+  let h = `<h2>Statystyki</h2><div class="sys">Poziom <b>${S.lvl}</b> · doświadczenie ${fmt(S.exp)} / ${fmt(expNeed(S.lvl))} · wolne punkty: <b>${S.pts}</b> (4 za poziom)</div>
+    <div class="bar" style="margin:8px 0 6px"><i style="width:${(S.exp / expNeed(S.lvl)) * 100}%;background:var(--gold)"></i></div>`;
+  for (const k of Object.keys(STAT_INFO)) {
+    const bonus = c.st[k] - S.st[k];
+    h += `<div class="stat"><div><b>${STAT_INFO[k][0]}: ${S.st[k]}</b>${bonus ? ` <span class="muted">(+${bonus} z artefaktu)</span>` : ''}<div class="muted">${STAT_INFO[k][1]}</div></div>
+      <button class="btn small" data-stat="${k}" ${S.pts ? '' : 'disabled'} aria-label="Dodaj punkt: ${STAT_INFO[k][0]}">+1</button>
+      <button class="btn small" data-stat5="${k}" ${S.pts >= 5 ? '' : 'disabled'} aria-label="Dodaj 5 punktów: ${STAT_INFO[k][0]}">+5</button></div>`;
+  }
+  h += `<h3>Wartości bojowe</h3><div class="kv">
+    <div><span>Zdrowie:</span> ${fmt(c.maxHp)} (+${c.hpReg.toFixed(1)}/s)</div><div><span>Mana:</span> ${fmt(c.maxMp)} (+${c.mpReg.toFixed(1)}/s)</div>
+    <div><span>Obrażenia wręcz:</span> ${fmt(c.dmg)}</div><div><span>Moc magii (strzał):</span> ${fmt(c.magic)}</div>
+    <div><span>Szybkość ruchu:</span> ${c.spd.toFixed(1)}</div><div><span>Ataki na sekundę:</span> ${(1 / c.atkCd).toFixed(2)}</div>
+    <div><span>Unik:</span> ${c.dodge.toFixed(0)}%</div><div><span>Trafienie krytyczne:</span> ${c.crit.toFixed(0)}% (×${c.critMul})</div>
+    <div><span>Redukcja obrażeń:</span> ${(c.def * 100).toFixed(0)}%</div><div><span>Leczenie:</span> ${fmt(c.heal)} + 15% zdrowia</div>
+    <div><span>Szansa wskrzeszenia:</span> ${c.raise.toFixed(0)}%</div><div><span>Paski zdrowia wrogów:</span> do ${c.barRange.toFixed(0)} m</div>
+    <div><span>Telekineza:</span> zasięg ${c.tkRange.toFixed(1)} m</div></div>
+    <h3>Osiągnięcia</h3><div class="kv"><div><span>Pokonani wrogowie:</span> ${fmt(S.cnt.kills)}</div><div><span>Bossowie:</span> ${S.cnt.bosses}</div>
+    <div><span>Wskrzeszone cienie:</span> ${S.cnt.raises}</div><div><span>Krytyki:</span> ${fmt(S.cnt.crits)}</div><div><span>Otwarte skrzynie:</span> ${S.cnt.chests}</div><div><span>Zamknięte Bramy:</span> ${S.cnt.clears}</div></div>`;
+  return h;
+}
+function eqHTML() {
+  let h = `<h2>Ekwipunek</h2><div class="sys">Lepsze łupy zakładane są automatycznie, gorsze zamieniane na złoto. Ulepszenie: +10% mocy za poziom.</div><div class="grid" style="margin-top:10px">`;
+  SLOTS.forEach((s) => {
+    const it = S.eq[s.id];
+    if (!it) { h += `<div class="card item"><b>${s.n}</b><span class="muted">Pusto – zdobywaj łupy w Bramach i skrzyniach.</span></div>`; return; }
+    const cost = upgradeCost(it);
+    h += `<div class="card item" style="border-color:${RAR[it.r].c}66"><span class="muted">${s.n} · <span style="color:${RAR[it.r].c}">${RAR[it.r].n}</span> · ranga ${RANKS[it.k].id}</span>
+      <span class="nm" style="color:${RAR[it.r].c}">${esc(it.n)}${it.u ? ' +' + it.u : ''}</span><span>${itemDesc(it)}</span>
+      <div class="row"><button class="btn small" data-up="${s.id}" ${S.gold >= cost ? '' : 'disabled'}>Ulepsz (+${it.u + 1}) za ${fmt(cost)} zł</button></div></div>`;
+  });
+  h += '</div><h3>Ostatnie łupy</h3>';
+  h += S.loot.length ? '<div class="log-list">' + S.loot.map((l) => `<div><span style="color:${RAR[l.r].c}">${esc(l.n)}</span> (${SLOTS[l.s].n}) – ${l.eq ? 'założono' : 'sprzedano za ' + fmt(l.g) + ' zł'}</div>`).join('') + '</div>' : '<p class="muted">Jeszcze nic.</p>';
+  return h;
+}
+function armyHTML() {
+  let h = `<h2>Armia cieni</h2><div class="sys">Stań przy ciele pokonanego wroga i naciśnij <b>X</b> (15 many), by go wskrzesić. Boss udaje się zawsze. Maksymalnie 6 cieni; po wyjściu z lochu wracają do pełnego zdrowia.</div>
+    <div class="row" style="margin:10px 0"><span>Rozkaz (klawisz C):</span><button class="btn small" data-act="mode">${S.shadowMode === 'attack' ? 'Atakują wrogów' : 'Trzymają się przy mnie'}</button></div><div class="grid">`;
+  for (let i = 0; i < 6; i++) {
+    const sh = S.shadows[i];
+    if (!sh) { h += `<div class="card shadowcard" style="opacity:.55"><span class="nm">Wolne miejsce</span><span class="muted">Następny cień: ${SHADOW_NAMES.find((n) => !S.shadows.some((s) => s.name === n))}</span></div>`; continue; }
+    const st = shadowStats(sh), k = SHADOW_NAMES.indexOf(sh.name);
+    h += `<div class="card shadowcard"><span class="nm">${esc(sh.name)} · poz. ${sh.lvl}${sh.elite ? ' · elita' : ''}</span><span class="muted">${SHADOW_DESC[k]} · z: ${esc(sh.src)}</span>
+      <span>Zdrowie ${fmt(st.hp)} · obrażenia ${fmt(st.dmg)} · szybkość ${st.spd.toFixed(1)}</span>
+      <div class="bar"><i style="width:${(sh.exp / shadowExpNeed(sh.lvl)) * 100}%"></i></div>
+      <div class="row"><button class="btn small danger" data-free="${i}">Uwolnij cień</button></div></div>`;
+  }
+  return h + '</div>';
+}
+function skillsHTML(c) {
+  const basic = [
+    ['LPM', 'Atak mieczem', 'Lewy przycisk myszy, Spacja, Z lub Enter (można przytrzymać). Celowanie myszą; gdy mysz stoi ~2,5 s, gra celuje w najbliższego wroga.', true],
+    ['V', 'Strzał many', `Przytrzymaj V lub prawy przycisk myszy. 5 many, ${fmt(c.magic)} obrażeń, zatrzymuje się na ścianach.`, true],
+    ['H', 'Leczenie', `25 many, odnowienie 10 s. Leczy ${fmt(c.heal)} + 15% zdrowia, leczy też cienie.`, true],
+    ['X', 'Powstań', `15 many. Wskrzesza pokonanego wroga jako cień (szansa ${c.raise.toFixed(0)}%, boss zawsze).`, true],
+    ['C', 'Rozkaz cieni', 'Przełącza: cienie atakują / trzymają się przy tobie.', true],
+  ];
+  let h = '<h2>Umiejętności</h2><div class="sys">Nowe umiejętności odblokowujesz poziomami. Esc w lochu – ucieczka do miasta.</div>';
+  for (const [k, n, d] of basic) h += `<div class="skill" style="margin-top:10px"><div class="key">${k}</div><div><b>${n}</b><div class="muted">${d}</div></div></div>`;
+  for (const s of SKILLS) {
+    const on = S.lvl >= s.lvl;
+    h += `<div class="skill" style="margin-top:10px"><div class="key ${on ? '' : 'off'}">${s.k}</div><div><b>${s.n}</b> <span class="muted">· ${s.mp} many · odnowienie ${s.cd} s · ${on ? 'odblokowana' : 'od poziomu ' + s.lvl}</span><div class="muted">${s.d}</div></div></div>`;
+  }
+  return h;
+}
+function huntersHTML() {
+  let h = '<h2>Łowcy</h2><div class="sys">Łowcy z gildii zlecają misje za złoto. Postęp liczy się od przyjęcia misji.</div><div class="grid" style="margin-top:10px">';
+  for (const hu of HUNTERS) {
+    const m = missionInfo(hu);
+    h += `<div class="card"><b>${hu.n}</b><span class="muted">${hu.d}</span><span>Misja ${S.missions[hu.id].tier + 1}: <b>${hu.txt(m.target)}</b></span>
+      <div class="bar"><i style="width:${Math.min(100, (m.prog / m.target) * 100)}%;background:${m.done ? 'var(--gold)' : 'var(--sys)'}"></i></div>
+      <div class="row"><span class="muted">${Math.min(m.prog, m.target)} / ${m.target} · nagroda ${fmt(m.reward)} zł</span>
+      <button class="btn small ${m.done ? 'primary' : ''}" data-claim="${hu.id}" ${m.done ? '' : 'disabled'}>Odbierz nagrodę</button></div></div>`;
+  }
+  return h + '</div>';
+}
+function storyHTML() {
+  let h = '<h2>Fabuła</h2>';
+  STORY.forEach((st, i) => {
+    const pre = S.seen['pre' + i], post = S.seen['post' + i];
+    h += `<div class="card" style="margin-bottom:10px"><b>${st.t}</b>${pre ? st.pre.map((p) => `<span>${p}</span>`).join('') : '<span class="muted">??? – wejdź do Bramy rangi ' + RANKS[i].id + '</span>'}${post ? st.post.map((p) => `<span class="muted">${p}</span>`).join('') : ''}</div>`;
+  });
+  return h;
+}
+$('tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-tab]');
+  if (!b) return;
+  S.tab = b.dataset.tab; save(); renderCity();
+  $('city').scrollTop = 0;
+});
+$('tab-body').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b || b.disabled) return;
+  const d = b.dataset;
+  if (d.gate !== undefined) return enterGate(+d.gate);
+  if (d.stat) { if (S.pts > 0) { S.st[d.stat]++; S.pts--; } }
+  if (d.stat5) { if (S.pts >= 5) { S.st[d.stat5] += 5; S.pts -= 5; } }
+  if (d.up) { const it = S.eq[d.up]; const cost = upgradeCost(it); if (S.gold >= cost) { S.gold -= cost; it.u++; toast(`${it.n} +${it.u}`, 1500); } }
+  if (d.claim) {
+    const hu = HUNTERS.find((x) => x.id === d.claim), m = missionInfo(hu);
+    if (m.done) { S.gold += m.reward; S.missions[hu.id] = { tier: S.missions[hu.id].tier + 1, from: S.cnt[hu.stat] || 0 }; toast(`${hu.n}: +${fmt(m.reward)} zł`, 2200); }
+  }
+  if (d.free !== undefined) {
+    const i = +d.free;
+    return confirmClick('free' + i, b, 'Kliknij ponownie, aby uwolnić', () => { S.shadows.splice(i, 1); save(); renderCity(); });
+  }
+  if (d.act === 'mode') toggleMode();
+  if (d.act === 'ngplus') {
+    return confirmClick('ng', b, 'Kliknij ponownie, aby potwierdzić', () => {
+      S.ng++; S.cleared = [false, false, false, false, false, false]; S.seen = {}; S.pendingStory = null;
+      save(); renderCity(); toast(`Rozpoczęto New Game+ ${S.ng}. Wrogowie są silniejsi!`, 3000);
+    });
+  }
+  save(); renderCity();
+});
+$('btn-reset').addEventListener('click', (e) => {
+  confirmClick('reset', e.currentTarget, 'Na pewno? Kliknij ponownie – cały postęp zniknie', () => {
+    S = newSave(); save(); renderCity(); e.currentTarget.textContent = 'Restart całej gry';
+    toast('Gra zaczęta od nowa.', 2500);
+    showStory(-1, 'intro');
+  });
+});
+// gdy minie czas potwierdzenia, przycisk restartu wraca do zwykłego napisu
+setInterval(() => { if (!confirmState.reset) $('btn-reset').textContent = 'Restart całej gry'; }, 1000);
+
+// ---------- okna fabuły / Systemu ----------
+let dialogCb = null;
+function showDialog(tag, title, paras, cb) {
+  $('dlg-tag').textContent = tag;
+  $('dlg-title').textContent = title;
+  $('dlg-body').innerHTML = paras.map((p) => `<p>${p}</p>`).join('');
+  dialogCb = cb || null;
+  $('dialog').hidden = false;
+  $('dlg-ok').focus();
+}
+function closeDialog() {
+  $('dialog').hidden = true;
+  const cb = dialogCb; dialogCb = null;
+  if (cb) cb();
+}
+$('dlg-ok').addEventListener('click', closeDialog);
+function showStory(r, part, cb) {
+  if (part === 'intro') {
+    showDialog('[SYSTEM] Witaj, Graczu', 'Arise: Władca Cieni', [
+      'Na świecie otwierają się <b>Bramy</b> – przejścia do lochów pełnych potworów. Łowcy dostają rangi od E do S.',
+      'Ty jesteś Sung Jin-Woo, najsłabszy z nich. Ale od dziś widzisz okna <b>Systemu</b> – i możesz rosnąć bez końca.',
+      'W mieście rozdzielasz punkty statystyk, ulepszasz ekwipunek, przyjmujesz misje łowców i zarządzasz armią cieni. Zacznij od Bramy rangi E.',
+    ], cb);
+    return;
+  }
+  S.seen[part + r] = true; save();
+  showDialog(part === 'pre' ? '[SYSTEM] Nowe zadanie' : '[SYSTEM] Zadanie ukończone', STORY[r].t, STORY[r][part], cb);
+}
+
+function enterGate(r) {
+  if (!unlocked(r)) return;
+  const go = () => {
+    $('city').hidden = true;
+    mode = 'dungeon';
+    document.body.classList.add('in-game');
+    input.keys.clear(); input.held = {}; input.joy = null; input.mouseL = input.mouseR = false;
+    try { startRun(r); } catch (err) { console.error(err); mode = 'city'; $('city').hidden = false; toast('Błąd generowania lochu – spróbuj ponownie.', 3000); }
+  };
+  if (!S.seen['pre' + r]) showStory(r, 'pre', go); else go();
+}
+function returnToCity() {
+  disposeLevel();
+  if (G) for (const s of G.shadows) s.down = false;
+  G = null;
+  mode = 'city';
+  document.body.classList.remove('in-game');
+  input.keys.clear(); input.held = {}; input.joy = null; input.mouseL = input.mouseR = false;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, hud.width, hud.height);
+  save();
+  renderCity();
+  $('city').hidden = false;
+  if (S.pendingStory) {
+    const ps = S.pendingStory; S.pendingStory = null;
+    if (ps.r === 5) S.tab = 'gates';
+    showStory(ps.r, ps.part, () => renderCity());
+  }
+}
+
+// ---------- komunikat (toast) ----------
+let toastTimer;
+function toast(msg, ms) {
+  const el = $('toast');
+  el.textContent = msg; el.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, ms || 2500);
+}
+
+// ================================================================
+//  START I PĘTLA GRY
+// ================================================================
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+  last = now;
+  if (mode === 'dungeon' && G) {
+    syncInput();
+    updateGame(dt);
+    renderer.render(scene, camera);
+    drawHUD();
+  }
+}
+function boot() {
+  loadSave();
+  ensureMissions();
+  if (typeof THREE === 'undefined') {
+    $('loading-msg').textContent = 'Nie udało się wczytać silnika 3D (Three.js). Połącz się z internetem i odśwież stronę.';
+    return;
+  }
+  init3D();
+  resize();
+  window.addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });
+  window.addEventListener('pagehide', save);
+  $('loading').hidden = true;
+  renderCity();
+  $('city').hidden = false;
+  if (!S.seen.intro) { S.seen.intro = true; save(); showStory(-1, 'intro'); }
+  requestAnimationFrame(frame);
+  // do testów automatycznych
+  window.__asl = { input, get S() { return S; }, set S(v) { S = v; }, get G() { return G; }, fieldDir, enterGate, returnToCity, genMap, calc, useSkill, tryRaise, field, bfsGrid };
+}
+boot();
+})();
+</script>
+<!-- PWA:start -->
+<script>
+// Aplikacja na telefon (PWA): baner instalacji i komunikat „Dostępna nowa wersja”.
+(() => {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const installBanner = $('install-banner');
+  const updateBanner = $('update-banner');
+  const DISMISS_KEY = 'asl-install-dismissed';
+  let deferred = null; // zdarzenie beforeinstallprompt (Chrome, Edge, Samsung)
+
+  const loadDismissed = () => {
+    try { return localStorage.getItem(DISMISS_KEY) === '1'; } catch (e) { return false; }
+  };
+  const saveDismissed = () => {
+    try { localStorage.setItem(DISMISS_KEY, '1'); } catch (e) { /* trudno */ }
+  };
+
+  const standalone = () =>
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+
+  // iPhone/iPad: Safari nie pokazuje okna instalacji – trzeba „Udostępnij → Do ekranu początkowego”.
+  // iPadOS przedstawia się jako Mac, zdradza go ekran dotykowy.
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1);
+  const iosSafari = ios && !/CriOS|FxiOS|EdgiOS/i.test(ua);
+
+  function refreshInstall() {
+    let mode = 'none';
+    if (!standalone() && !loadDismissed()) {
+      if (deferred) mode = 'prompt';
+      else if (iosSafari) mode = 'ios';
+    }
+    installBanner.hidden = mode === 'none';
+    installBanner.dataset.mode = mode;
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferred = e;
+    refreshInstall();
+  });
+  window.addEventListener('appinstalled', () => {
+    deferred = null;
+    installBanner.hidden = true;
+  });
+  $('btn-install').addEventListener('click', async () => {
+    if (!deferred) return;
+    const ev = deferred;
+    deferred = null;
+    installBanner.hidden = true; // okno instalacji można pokazać tylko raz na zdarzenie
+    await ev.prompt();
+    await ev.userChoice.catch(() => undefined);
+  });
+  $('btn-install-close').addEventListener('click', () => {
+    saveDismissed();
+    installBanner.hidden = true;
+  });
+  refreshInstall();
+
+  // Service worker: gra offline + informacja o nowej wersji. Tylko na stronie
+  // opublikowanej przez HTTPS (lokalnie z pliku lub http://localhost – bez pamięci podręcznej).
+  if (!('serviceWorker' in navigator) || location.protocol !== 'https:') return;
+  let waiting = null;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!reloading && waiting) {
+      reloading = true;
+      location.reload();
+    }
+  });
+  $('btn-update').addEventListener('click', () => {
+    updateBanner.hidden = true;
+    if (waiting) waiting.postMessage({ type: 'SKIP_WAITING' });
+  });
+  $('btn-update-later').addEventListener('click', () => {
+    updateBanner.hidden = true;
+  });
+
+  const offerUpdate = (w) => {
+    waiting = w;
+    updateBanner.hidden = false;
+  };
+
+  navigator.serviceWorker
+    .register('./sw.js')
+    .then((reg) => {
+      const hasController = () => !!navigator.serviceWorker.controller;
+      if (reg.waiting && hasController()) offerUpdate(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const w = reg.installing;
+        if (!w) return;
+        w.addEventListener('statechange', () => {
+          if (w.state === 'installed' && hasController()) offerUpdate(w);
+        });
+      });
+      // sprawdzaj nową wersję po powrocie do aplikacji i co godzinę
+      const check = () => reg.update().catch(() => undefined);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') check();
+      });
+      setInterval(check, 60 * 60 * 1000);
+    })
+    .catch(() => undefined);
+})();
+</script>
+<!-- PWA:end -->
+<script>
+// Udostępnianie aplikacji. Zawsze stały adres opublikowanej strony (nie location.href –
+// podgląd albo testy działają pod innym adresem). Telefon: systemowe okno udostępniania;
+// komputer: kopiowanie do schowka + komunikat; na końcu komunikat z adresem.
+// Anulowanie okna udostępniania (AbortError) to nie błąd.
+(() => {
+  const SHARE_URL = 'https://longgames.github.io/asl/';
+  const SHARE = { title: 'Arise: Władca Cieni', text: 'Zagraj ze mną w Arise: Władca Cieni – akcja RPG 3D w przeglądarce!', url: SHARE_URL };
+  let timer;
+  function toast(msg, ms) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg; el.hidden = false;
+    clearTimeout(timer); timer = setTimeout(() => { el.hidden = true; }, ms);
+  }
+  async function share() {
+    if (navigator.share) {
+      try { await navigator.share(SHARE); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    try {
+      await navigator.clipboard.writeText(SHARE_URL);
+      toast('Skopiowano link – wklej go w wiadomości', 3500);
+    } catch (e) {
+      toast(`Adres: ${SHARE_URL}`, 6000);
+    }
+  }
+  document.querySelectorAll('[data-share]').forEach((b) => b.addEventListener('click', share));
+})();
+</script>
+</body>
+</html>
