@@ -1,32 +1,64 @@
 name: Publikacja (GitHub Pages)
 
+# Produkcja: gałąź main → https://longgames.github.io/asl/
+# Wersja testowa: gałąź test → https://longgames.github.io/asl/test/
+# Obie idą jedną publikacją. Push na test tylko zleca publikację z main
+# (środowisko github-pages przyjmuje wdrożenia z gałęzi głównej).
+
 on:
   push:
-    branches: [main]
+    branches: [main, test]
   workflow_dispatch:
 
 permissions:
   contents: read
   pages: write
   id-token: write
+  actions: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
+  request:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Zleć publikację z main
+        run: gh workflow run pages.yml --ref main -R "${{ github.repository }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          path: prod
+      - name: Czy jest gałąź test?
+        id: t
+        run: |
+          if git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}" test >/dev/null; then echo "has=1" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v7
+        if: steps.t.outputs.has == '1'
+        with:
+          ref: test
+          path: testsrc
       - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Katalog strony
         run: |
           mkdir -p _site
-          cp -r index.html manifest.webmanifest sw.js icons _site/
-          node tools/build-sw.mjs _site
+          cp -r prod/index.html prod/manifest.webmanifest prod/sw.js prod/icons _site/
+          if [ -d testsrc ]; then
+            mkdir -p _site/test
+            cp -r testsrc/index.html testsrc/manifest.webmanifest testsrc/sw.js testsrc/icons _site/test/
+            sed -i -e 's/"name": "Arise: Władca Cieni"/"name": "Arise: Władca Cieni (test)"/' -e 's/"short_name": "Arise"/"short_name": "Arise test"/' _site/test/manifest.webmanifest
+            node prod/tools/build-sw.mjs _site/test
+          fi
+          node prod/tools/build-sw.mjs _site
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

@@ -42,7 +42,14 @@ Podgląd dla użytkownika (ten sam link przy każdej publikacji): https://claude
 
 ## Sposób pracy z użytkownikiem
 
-- Gałąź robocza, PR do `main` dopiero na wyraźną prośbę. Po scaleniu workflow publikuje na GitHub Pages
-  (https://longgames.github.io/asl/).
+- **Najpierw wersja testowa** (ustalone 11.12): poprawki z gałęzi roboczej pushować też na gałąź **`test`**
+  (`git push origin HEAD:test`, w razie potrzeby `--force-with-lease` – `test` to tylko podgląd) → po ok. 1–2 min
+  https://longgames.github.io/asl/test/. Użytkownikowi podawać ten adres zamiast lokalnych kopii.
+  Produkcja (`main`, https://longgames.github.io/asl/) dopiero przez PR, na wyraźną prośbę („Rób PR”).
+- Workflow `pages.yml`: push na `test` tylko zleca (`gh workflow run --ref main`) publikację z `main`, która składa
+  `main` → `/` i `test` → `/test/` (środowisko github-pages przyjmuje wdrożenia z gałęzi głównej). `build-sw.mjs` pomija `test/`.
+- Rozdział wersji w kodzie: `IS_TEST` (ścieżka `…/test/`) → klucz zapisu `asl-test-save-v1` (pierwsze uruchomienie kopiuje
+  `asl-save-v1`), znaczek „WERSJA TESTOWA”; `sw.js` liczy prefiks pamięci z zakresu (`asl-` / `asl-test-`) i produkcyjny SW
+  nie obsługuje adresów `…/test/`. Status publikacji: `gh api repos/longgames/asl/actions/runs`.
 - Na później (zgłoszone przez użytkownika, już zrobione w pierwszej wersji): drzwi, pułapki, ukryte skarby w celach,
   mniejsza strzałka.
