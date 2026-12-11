@@ -42,7 +42,7 @@ header.top h1{margin:0;font:700 clamp(24px,4.4vw,40px)/1.05 Georgia,"Times New R
 header.top h1 small{display:block;font:500 13px/1.3 "Segoe UI",system-ui,sans-serif;color:var(--muted);letter-spacing:0;text-shadow:none}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
 .chip{border:1px solid var(--line);background:rgba(13,20,36,.8);border-radius:8px;padding:5px 10px;font-size:.9rem}
-.chip b{color:#fff}.chip.gold b{color:var(--gold)}
+.chip b{color:#fff}.chip.test{border-color:#ff9a2a;color:#ffb060;font-weight:700}.chip.gold b{color:var(--gold)}
 nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;position:sticky;top:calc(-10px - env(safe-area-inset-top));z-index:2;padding:6px 0;background:linear-gradient(#0a1020 70%,rgba(10,16,32,0))}
 nav.tabs button{background:rgba(13,20,36,.85);border:1px solid var(--line);border-radius:8px;padding:7px 12px;color:var(--muted);min-height:40px}
 nav.tabs button.on{color:#fff;border-color:var(--sys);box-shadow:0 0 10px rgba(76,176,255,.35) inset}
@@ -287,7 +287,13 @@ const HUNTERS = [
 ];
 
 // ---------- zapis (localStorage, zawsze w try/catch) ----------
-const SAVE_KEY = 'asl-save-v1';
+// Wersja testowa (adres …/test/) ma osobny zapis; przy pierwszym uruchomieniu kopiuje postęp z produkcji.
+const IS_TEST = /\/test\/(index\.html)?$/.test(location.pathname);
+const PROD_SAVE_KEY = 'asl-save-v1';
+const SAVE_KEY = IS_TEST ? 'asl-test-save-v1' : PROD_SAVE_KEY;
+try {
+  if (IS_TEST && !localStorage.getItem(SAVE_KEY) && localStorage.getItem(PROD_SAVE_KEY)) localStorage.setItem(SAVE_KEY, localStorage.getItem(PROD_SAVE_KEY));
+} catch (e) { /* zapis niedostępny */ }
 function newSave() {
   return {
     v: 1, lvl: 1, exp: 0, pts: 0, st: { str: 10, agi: 10, vit: 10, int: 10, per: 10 }, gold: 0,
@@ -342,6 +348,7 @@ function calc() {
     magic: 10 + st.int * 5 + P('ring'),
     spd: 6 + Math.min(st.agi, 150) * 0.03,
     atkCd: Math.max(0.16, 0.55 - st.agi * 0.004),
+    shotCd: Math.max(0.45, 1.0 - st.agi * 0.003),
     dodge: Math.min(60, st.agi * 0.5),
     crit: Math.min(90, 5 + st.per * 0.6 + Math.min(15, P('dagger') * 0.08)),
     critMul: 2,
@@ -1217,7 +1224,7 @@ function meleeAttack() {
 function shoot() {
   const p = G.player;
   if (p.mp < 5) { if (!p.noMpT) { log('Za mało many.', '#8fa3c4'); p.noMpT = 1; } return; }
-  p.mp -= 5; p.shotT = 0.3; p.atkAnim = 0.2;
+  p.mp -= 5; p.shotT = C.shotCd; p.atkAnim = 0.2;
   const a = aimDir();
   addProj(p.x + a.x * 0.8, p.z + a.z * 0.8, a.x * 24, a.z * 24, 'p', C.magic, 0x6ab8ff);
 }
@@ -2003,6 +2010,7 @@ function drawPanels() {
   const x = safe.l + 14, y = safe.t + 12;
   const bw = Math.min(240, VW * 0.42);
   text(`Sung Jin-Woo · poz. ${S.lvl}`, x, y + 8, 14, '#eaf4ff', 'left', 700);
+  if (IS_TEST) text('TEST', x + bw + 8, y + 8, 11, '#ffb060', 'left', 800);
   bar(x, y + 20, bw, 15, p.hp / C.maxHp, '#d83a3a');
   text(`${fmt(p.hp)} / ${fmt(C.maxHp)}`, x + bw / 2, y + 28, 11, '#fff', 'center', 700);
   bar(x, y + 38, bw, 12, p.mp / C.maxMp, '#2f7dff');
@@ -2047,6 +2055,7 @@ function btnState(b) {
   let cd = 0, max = 1, locked = false, cost = b.mp || 0;
   if (sk) { locked = S.lvl < sk.lvl; cd = p.cds[sk.id] || 0; max = sk.cd; cost = sk.mp; }
   if (b.id === 'heal') { cd = p.cds.heal || 0; max = 10; }
+  if (b.id === 'shot') { cd = Math.max(0, p.shotT); max = C.shotCd; }
   if (b.id === 'attack') { cd = Math.max(0, p.atkT); max = C.atkCd; }
   const noMp = cost > p.mp;
   return { sk, cd: Math.max(0, cd), max, locked, cost, noMp };
@@ -2072,7 +2081,7 @@ function drawButtons() {
       ctx.save(); ctx.clip();
       ctx.beginPath(); ctx.moveTo(b.x, b.y);
       ctx.arc(b.x, b.y, b.r * 1.5, -Math.PI / 2, -Math.PI / 2 + (st.cd / st.max) * Math.PI * 2);
-      ctx.closePath(); ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fill(); ctx.restore();
+      ctx.closePath(); ctx.fillStyle = 'rgba(140,195,255,.32)'; ctx.fill(); ctx.restore();
     }
     const small = b.r < 22;
     const label = b.n;
@@ -2090,7 +2099,7 @@ function drawButtons() {
       else if (st.cost) text(st.cost + ' MP', b.x, b.y + 9, 9, st.noMp ? '#ff7a7a' : '#7cb8ff', 'center');
       else if (sub) text(sub, b.x, b.y + 9, 9, '#8ec8ff', 'center');
     }
-    if (st.cd > 0 && !st.locked && st.max >= 1) text(st.cd.toFixed(st.cd < 3 ? 1 : 0), b.x, b.y - (b.box ? 10 : 16), 12, '#fff', 'center', 800);
+    if (st.cd > 0.05 && !st.locked && b.id !== 'attack') text(st.cd.toFixed(st.cd < 3 ? 1 : 0), b.x, b.y - (b.box ? 10 : 16), 12, '#fff', 'center', 800);
   }
   // gałka (dotyk)
   if (input.touch) {
@@ -2131,7 +2140,7 @@ const TABS = [
 ];
 const STAT_INFO = {
   str: ['Siła', 'Obrażenia ataku wręcz (+4 za punkt).'],
-  agi: ['Zręczność', 'Szybkość ruchu, tempo ataku i szansa na unik (do 60%).'],
+  agi: ['Zręczność', 'Szybkość ruchu, tempo ataku i strzału, szansa na unik (do 60%).'],
   vit: ['Wytrzymałość', 'Zdrowie (+20 za punkt) i jego regeneracja.'],
   int: ['Inteligencja', 'Mana i jej regeneracja, moc strzału, leczenia i telekinezy, szansa wskrzeszenia cienia.'],
   per: ['Percepcja', 'Szansa na trafienie krytyczne (do 90%), zasięg widoczności pasków zdrowia wrogów, wykrywanie ukrytych przejść.'],
@@ -2152,7 +2161,7 @@ function missionInfo(h) {
 function renderCity() {
   ensureMissions();
   const c = calc();
-  $('chips').innerHTML = `<span class="chip">Poziom <b>${S.lvl}</b></span><span class="chip gold">Złoto <b>${fmt(S.gold)}</b></span>` +
+  $('chips').innerHTML = (IS_TEST ? '<span class="chip test">WERSJA TESTOWA</span>' : '') + `<span class="chip">Poziom <b>${S.lvl}</b></span><span class="chip gold">Złoto <b>${fmt(S.gold)}</b></span>` +
     `<span class="chip">Cienie <b>${S.shadows.length}/6</b></span>${S.ng ? `<span class="chip">NG+ <b>${S.ng}</b></span>` : ''}`;
   const claim = HUNTERS.some((h) => missionInfo(h).done);
   $('tabs').innerHTML = TABS.map(([id, n]) => `<button data-tab="${id}" class="${S.tab === id ? 'on' : ''}">${n}${(id === 'stats' && S.pts > 0) || (id === 'hunters' && claim) ? '<span class="dot"></span>' : ''}</button>`).join('');
@@ -2202,7 +2211,7 @@ function statsHTML(c) {
   h += `<h3>Wartości bojowe</h3><div class="kv">
     <div><span>Zdrowie:</span> ${fmt(c.maxHp)} (+${c.hpReg.toFixed(1)}/s)</div><div><span>Mana:</span> ${fmt(c.maxMp)} (+${c.mpReg.toFixed(1)}/s)</div>
     <div><span>Obrażenia wręcz:</span> ${fmt(c.dmg)}</div><div><span>Moc magii (strzał):</span> ${fmt(c.magic)}</div>
-    <div><span>Szybkość ruchu:</span> ${c.spd.toFixed(1)}</div><div><span>Ataki na sekundę:</span> ${(1 / c.atkCd).toFixed(2)}</div>
+    <div><span>Szybkość ruchu:</span> ${c.spd.toFixed(1)}</div><div><span>Ataki na sekundę:</span> ${(1 / c.atkCd).toFixed(2)}</div><div><span>Odnowienie strzału:</span> ${c.shotCd.toFixed(2)} s</div>
     <div><span>Unik:</span> ${c.dodge.toFixed(0)}%</div><div><span>Trafienie krytyczne:</span> ${c.crit.toFixed(0)}% (×${c.critMul})</div>
     <div><span>Redukcja obrażeń:</span> ${(c.def * 100).toFixed(0)}%</div><div><span>Leczenie:</span> ${fmt(c.heal)} + 15% zdrowia</div>
     <div><span>Szansa wskrzeszenia:</span> ${c.raise.toFixed(0)}%</div><div><span>Paski zdrowia wrogów:</span> do ${c.barRange.toFixed(0)} m</div>
@@ -2242,7 +2251,7 @@ function armyHTML() {
 function skillsHTML(c) {
   const basic = [
     ['LPM', 'Atak mieczem', 'Lewy przycisk myszy, Spacja, Z lub Enter (można przytrzymać). Celowanie myszą; gdy mysz stoi ~2,5 s, gra celuje w najbliższego wroga.', true],
-    ['V', 'Strzał many', `Przytrzymaj V lub prawy przycisk myszy. 5 many, ${fmt(c.magic)} obrażeń, zatrzymuje się na ścianach.`, true],
+    ['V', 'Strzał many', `Przytrzymaj V lub prawy przycisk myszy. 5 many, ${fmt(c.magic)} obrażeń, odnowienie ${c.shotCd.toFixed(2)} s (krótsze z Zręcznością), zatrzymuje się na ścianach.`, true],
     ['H', 'Leczenie', `25 many, odnowienie 10 s. Leczy ${fmt(c.heal)} + 15% zdrowia, leczy też cienie.`, true],
     ['X', 'Powstań', `15 many. Wskrzesza pokonanego wroga jako cień (szansa ${c.raise.toFixed(0)}%, boss zawsze).`, true],
     ['C', 'Rozkaz cieni', 'Przełącza: cienie atakują / trzymają się przy tobie.', true],
@@ -2397,6 +2406,7 @@ function frame(now) {
   }
 }
 function boot() {
+  if (IS_TEST) document.title = 'TEST · ' + document.title;
   loadSave();
   ensureMissions();
   if (typeof THREE === 'undefined') {
@@ -2428,7 +2438,7 @@ boot();
   const $ = (id) => document.getElementById(id);
   const installBanner = $('install-banner');
   const updateBanner = $('update-banner');
-  const DISMISS_KEY = 'asl-install-dismissed';
+  const DISMISS_KEY = /\/test\/(index\.html)?$/.test(location.pathname) ? 'asl-test-install-dismissed' : 'asl-install-dismissed';
   let deferred = null; // zdarzenie beforeinstallprompt (Chrome, Edge, Samsung)
 
   const loadDismissed = () => {

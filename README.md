@@ -1,6 +1,8 @@
 # Arise: Władca Cieni
 
-**Zagraj:** https://longgames.github.io/asl/ (po scaleniu do `main` i włączeniu GitHub Pages)
+**Zagraj:** https://longgames.github.io/asl/
+
+**Wersja testowa** (najnowsze poprawki przed wydaniem): https://longgames.github.io/asl/test/
 
 Przeglądarkowa gra akcji RPG 3D inspirowana Solo Leveling. Jesteś Sung Jin-Woo – najsłabszym łowcą, który w podwójnym
 lochu dostał dostęp do tajemniczego **Systemu**. Zamykasz Bramy rang E–S, zdobywasz poziomy i łupy, a pokonanych wrogów
@@ -21,7 +23,7 @@ wskrzeszasz jako **armię cieni**.
 |---|---|---|
 | Ruch | WASD lub strzałki | gałka po lewej |
 | Atak wręcz | LPM / Spacja / Z / Enter (można trzymać) | ATAK |
-| Strzał many (5 MP) | V lub PPM (można trzymać) | Strzał |
+| Strzał many (5 MP, odnowienie ok. 1 s – krótsze z Zręcznością) | V lub PPM (można trzymać) | Strzał |
 | Umiejętności | Q Zryw, E Zabójcze cięcie, R Ukrycie, F Krwiożerczość, T Dominacja Władcy | przyciski |
 | Leczenie (25 MP, 10 s) | H | Leczenie |
 | Wskrzeszenie cienia (15 MP) | X przy ciele | Powstań |
@@ -46,11 +48,19 @@ Mała żółta strzałka obok postaci wskazuje drogę do najbliższego wroga (al
 
 Gra działa też po prostu po otwarciu `index.html` z dysku (bez serwera) – potrzebny jest wtedy internet do pobrania Three.js.
 
+## Wersja testowa i produkcja
+
+- Poprawki trafiają najpierw na gałąź **`test`** → publikacja pod **https://longgames.github.io/asl/test/**
+  (znaczek „WERSJA TESTOWA”, w karcie przeglądarki „TEST ·”).
+- Po akceptacji zmiany idą PR-em do **`main`** → produkcja pod **https://longgames.github.io/asl/**.
+- Wersja testowa ma **osobny zapis** – przy pierwszym uruchomieniu kopiuje postęp z produkcji, potem już go nie rusza –
+  osobną pamięć offline i osobną nazwę aplikacji („Arise test”), więc można ją też zainstalować obok produkcji.
+
 ## Struktura
 
 - `index.html` – cała gra (HTML, CSS, JS w jednym pliku; Three.js r128 z cdnjs, HUD na osobnym canvasie 2D).
 - `manifest.webmanifest`, `sw.js`, `icons/` – PWA (ikony z `scripts/icon.svg` przez `scripts/make-icons.cjs`).
 - `tools/build-sw.mjs` – przy publikacji wpisuje do `sw.js` wersję (skrót plików) i listę plików.
-- `.github/workflows/pages.yml` – publikacja na GitHub Pages po każdym pushu na `main`
-  (jednorazowo: Settings → Pages → Source: GitHub Actions).
+- `.github/workflows/pages.yml` – publikacja na GitHub Pages: `main` w katalogu głównym, `test` w `test/`
+  (push na `test` zleca publikację z `main`; jednorazowo: Settings → Pages → Source: GitHub Actions).
 - `scripts/build-artifact.py` – podgląd jako Artifact na claude.ai (jeden plik bez PWA).
