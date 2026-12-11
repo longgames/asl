@@ -31,6 +31,9 @@ node scripts/make-icons.cjs scripts/icon.svg icons "#07080f" # ikony
 python3 scripts/build-artifact.py <scratchpad>               # podgląd Artifact (bez PWA)
 ```
 
+Podgląd dla użytkownika (ten sam link przy każdej publikacji): https://claude.ai/artifact/Ro3TxrjMj6mZJZGUzFCiic
+(slug c8c90f6f-927a-46bd-8954-d64c05277ba9; w podglądzie nie ma instalacji ani offline – ograniczenia ramki).
+
 - W testach Playwright podstawiać Three.js z npm (`three@0.128.0`, `build/three.min.js`) przez `ctx.route(/cdnjs/)`
   – cdnjs nie jest na liście dozwolonych hostów środowiska. WebGL: `--use-angle=swiftshader --enable-unsafe-swiftshader`.
 - `window.__asl` – uchwyty do testów (S, G, input, enterGate, returnToCity, genMap, field, fieldDir, useSkill, tryRaise).
