@@ -342,6 +342,7 @@ function calc() {
     magic: 10 + st.int * 5 + P('ring'),
     spd: 6 + Math.min(st.agi, 150) * 0.03,
     atkCd: Math.max(0.16, 0.55 - st.agi * 0.004),
+    shotCd: Math.max(0.45, 1.0 - st.agi * 0.003),
     dodge: Math.min(60, st.agi * 0.5),
     crit: Math.min(90, 5 + st.per * 0.6 + Math.min(15, P('dagger') * 0.08)),
     critMul: 2,
@@ -1217,7 +1218,7 @@ function meleeAttack() {
 function shoot() {
   const p = G.player;
   if (p.mp < 5) { if (!p.noMpT) { log('Za mało many.', '#8fa3c4'); p.noMpT = 1; } return; }
-  p.mp -= 5; p.shotT = 0.3; p.atkAnim = 0.2;
+  p.mp -= 5; p.shotT = C.shotCd; p.atkAnim = 0.2;
   const a = aimDir();
   addProj(p.x + a.x * 0.8, p.z + a.z * 0.8, a.x * 24, a.z * 24, 'p', C.magic, 0x6ab8ff);
 }
@@ -2047,6 +2048,7 @@ function btnState(b) {
   let cd = 0, max = 1, locked = false, cost = b.mp || 0;
   if (sk) { locked = S.lvl < sk.lvl; cd = p.cds[sk.id] || 0; max = sk.cd; cost = sk.mp; }
   if (b.id === 'heal') { cd = p.cds.heal || 0; max = 10; }
+  if (b.id === 'shot') { cd = Math.max(0, p.shotT); max = C.shotCd; }
   if (b.id === 'attack') { cd = Math.max(0, p.atkT); max = C.atkCd; }
   const noMp = cost > p.mp;
   return { sk, cd: Math.max(0, cd), max, locked, cost, noMp };
@@ -2072,7 +2074,7 @@ function drawButtons() {
       ctx.save(); ctx.clip();
       ctx.beginPath(); ctx.moveTo(b.x, b.y);
       ctx.arc(b.x, b.y, b.r * 1.5, -Math.PI / 2, -Math.PI / 2 + (st.cd / st.max) * Math.PI * 2);
-      ctx.closePath(); ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fill(); ctx.restore();
+      ctx.closePath(); ctx.fillStyle = 'rgba(140,195,255,.32)'; ctx.fill(); ctx.restore();
     }
     const small = b.r < 22;
     const label = b.n;
@@ -2090,7 +2092,7 @@ function drawButtons() {
       else if (st.cost) text(st.cost + ' MP', b.x, b.y + 9, 9, st.noMp ? '#ff7a7a' : '#7cb8ff', 'center');
       else if (sub) text(sub, b.x, b.y + 9, 9, '#8ec8ff', 'center');
     }
-    if (st.cd > 0 && !st.locked && st.max >= 1) text(st.cd.toFixed(st.cd < 3 ? 1 : 0), b.x, b.y - (b.box ? 10 : 16), 12, '#fff', 'center', 800);
+    if (st.cd > 0.05 && !st.locked && b.id !== 'attack') text(st.cd.toFixed(st.cd < 3 ? 1 : 0), b.x, b.y - (b.box ? 10 : 16), 12, '#fff', 'center', 800);
   }
   // gałka (dotyk)
   if (input.touch) {
@@ -2131,7 +2133,7 @@ const TABS = [
 ];
 const STAT_INFO = {
   str: ['Siła', 'Obrażenia ataku wręcz (+4 za punkt).'],
-  agi: ['Zręczność', 'Szybkość ruchu, tempo ataku i szansa na unik (do 60%).'],
+  agi: ['Zręczność', 'Szybkość ruchu, tempo ataku i strzału, szansa na unik (do 60%).'],
   vit: ['Wytrzymałość', 'Zdrowie (+20 za punkt) i jego regeneracja.'],
   int: ['Inteligencja', 'Mana i jej regeneracja, moc strzału, leczenia i telekinezy, szansa wskrzeszenia cienia.'],
   per: ['Percepcja', 'Szansa na trafienie krytyczne (do 90%), zasięg widoczności pasków zdrowia wrogów, wykrywanie ukrytych przejść.'],
@@ -2202,7 +2204,7 @@ function statsHTML(c) {
   h += `<h3>Wartości bojowe</h3><div class="kv">
     <div><span>Zdrowie:</span> ${fmt(c.maxHp)} (+${c.hpReg.toFixed(1)}/s)</div><div><span>Mana:</span> ${fmt(c.maxMp)} (+${c.mpReg.toFixed(1)}/s)</div>
     <div><span>Obrażenia wręcz:</span> ${fmt(c.dmg)}</div><div><span>Moc magii (strzał):</span> ${fmt(c.magic)}</div>
-    <div><span>Szybkość ruchu:</span> ${c.spd.toFixed(1)}</div><div><span>Ataki na sekundę:</span> ${(1 / c.atkCd).toFixed(2)}</div>
+    <div><span>Szybkość ruchu:</span> ${c.spd.toFixed(1)}</div><div><span>Ataki na sekundę:</span> ${(1 / c.atkCd).toFixed(2)}</div><div><span>Odnowienie strzału:</span> ${c.shotCd.toFixed(2)} s</div>
     <div><span>Unik:</span> ${c.dodge.toFixed(0)}%</div><div><span>Trafienie krytyczne:</span> ${c.crit.toFixed(0)}% (×${c.critMul})</div>
     <div><span>Redukcja obrażeń:</span> ${(c.def * 100).toFixed(0)}%</div><div><span>Leczenie:</span> ${fmt(c.heal)} + 15% zdrowia</div>
     <div><span>Szansa wskrzeszenia:</span> ${c.raise.toFixed(0)}%</div><div><span>Paski zdrowia wrogów:</span> do ${c.barRange.toFixed(0)} m</div>
@@ -2242,7 +2244,7 @@ function armyHTML() {
 function skillsHTML(c) {
   const basic = [
     ['LPM', 'Atak mieczem', 'Lewy przycisk myszy, Spacja, Z lub Enter (można przytrzymać). Celowanie myszą; gdy mysz stoi ~2,5 s, gra celuje w najbliższego wroga.', true],
-    ['V', 'Strzał many', `Przytrzymaj V lub prawy przycisk myszy. 5 many, ${fmt(c.magic)} obrażeń, zatrzymuje się na ścianach.`, true],
+    ['V', 'Strzał many', `Przytrzymaj V lub prawy przycisk myszy. 5 many, ${fmt(c.magic)} obrażeń, odnowienie ${c.shotCd.toFixed(2)} s (krótsze z Zręcznością), zatrzymuje się na ścianach.`, true],
     ['H', 'Leczenie', `25 many, odnowienie 10 s. Leczy ${fmt(c.heal)} + 15% zdrowia, leczy też cienie.`, true],
     ['X', 'Powstań', `15 many. Wskrzesza pokonanego wroga jako cień (szansa ${c.raise.toFixed(0)}%, boss zawsze).`, true],
     ['C', 'Rozkaz cieni', 'Przełącza: cienie atakują / trzymają się przy tobie.', true],

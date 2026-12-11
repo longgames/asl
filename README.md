@@ -21,7 +21,7 @@ wskrzeszasz jako **armię cieni**.
 |---|---|---|
 | Ruch | WASD lub strzałki | gałka po lewej |
 | Atak wręcz | LPM / Spacja / Z / Enter (można trzymać) | ATAK |
-| Strzał many (5 MP) | V lub PPM (można trzymać) | Strzał |
+| Strzał many (5 MP, odnowienie ok. 1 s – krótsze z Zręcznością) | V lub PPM (można trzymać) | Strzał |
 | Umiejętności | Q Zryw, E Zabójcze cięcie, R Ukrycie, F Krwiożerczość, T Dominacja Władcy | przyciski |
 | Leczenie (25 MP, 10 s) | H | Leczenie |
 | Wskrzeszenie cienia (15 MP) | X przy ciele | Powstań |
